@@ -194,6 +194,9 @@ find.addEventListener('input', () => {
 });
 find.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return;
+  // Without this, Firefox and WebKit deliver the Enter keypress to the panel's
+  // close button once focus moves into the dialog, closing it at once.
+  e.preventDefault();
   const first = document.querySelector('#atlas-list li:not([hidden]) .atlas-item');
   if (first) show(first.dataset.go);
 });
