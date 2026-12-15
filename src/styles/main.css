@@ -220,7 +220,8 @@ p { margin: 0 0 1em; }
 
 /* Department pages, privacy and 404 */
 .page { background: radial-gradient(ellipse at 80% -10%, hsla(var(--h), 70%, 35%, 0.22), transparent 50%), var(--bg); }
-.page .topbar nav { display: flex; gap: 20px; margin-left: auto; font-size: 0.9rem; }
+.page .topbar nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 20px; margin-left: auto; font-size: 0.9rem; min-width: 0; }
+@media (max-width: 480px) { .page .topbar { flex-wrap: wrap; } .page .topbar nav { gap: 4px 14px; font-size: 0.84rem; } }
 .doc { padding: 60px 0 80px; max-width: 860px; }
 .doc h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -0.04em; margin-bottom: 18px; }
 .footer.doc-foot { max-width: 860px; display: flex; justify-content: space-between; gap: 16px; padding-block: 24px; }
