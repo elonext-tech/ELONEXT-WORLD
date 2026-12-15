@@ -112,7 +112,7 @@ async function suite(browserName) {
 
   await test('all internal links resolve', async () => {
     const page = await newPage(browser);
-    const pages = ['', 'privacidade.html', ...IDS.map((i) => `departamentos/${i}/`)];
+    const pages = ['', 'privacidade.html', 'conceito-a/', 'conceito-b/', ...IDS.map((i) => `departamentos/${i}/`)];
     const seen = new Set();
     for (const p of pages) {
       const res = await page.goto(SITE + p + (p ? '' : '?semintro'));
@@ -310,7 +310,7 @@ async function suite(browserName) {
 
   await test('security: CSP on every page, no inline scripts, no secrets in the build', async () => {
     const page = await newPage(browser);
-    for (const p of ['', 'privacidade.html', 'departamentos/ai/', '404.html']) {
+    for (const p of ['', 'privacidade.html', 'departamentos/ai/', '404.html', 'conceito-a/', 'conceito-b/']) {
       await page.goto(SITE + p + (p ? '' : '?semintro'));
       const csp = await page.$eval('meta[http-equiv="Content-Security-Policy"]', (m) => m.content).catch(() => '');
       assert(/script-src 'self'(;|$)/.test(csp) && csp.includes("object-src 'none'"), `${p || 'home'}: strict script-src missing`);
@@ -340,6 +340,130 @@ async function suite(browserName) {
     assert(info.calls > 20 && info.triangles > 1000, `render info too low: ${JSON.stringify(info)}`);
     await shot(page, 'world');
     await page.context().close();
+  });
+
+  /* ---------- concept previews ---------- */
+  const CONCEPTS = { a: 'conceito-a/', b: 'conceito-b/' };
+  const sceneReady = (page) => page.waitForFunction(() => document.documentElement.classList.contains('scene-ready') || document.documentElement.dataset.mode === 'leve', null, { timeout: 30000 });
+
+  for (const [key, path] of Object.entries(CONCEPTS)) {
+    await test(`concept ${key.toUpperCase()}: loads, renders and measures`, async () => {
+      const page = await newPage(browser, { viewport: { width: 1440, height: 900 } });
+      let bytes = 0;
+      page.on('response', async (r) => { try { const len = Number(r.headers()['content-length'] || (await r.body()).length); bytes += len; } catch { /* aborted */ } });
+      const t0 = Date.now();
+      await page.goto(SITE + path, { waitUntil: 'load' });
+      const load = Date.now() - t0;
+      await sceneReady(page);
+      const mode = await page.evaluate(() => document.documentElement.dataset.mode);
+      assert(await page.locator('h1').isVisible(), 'h1 visible');
+      if (key === 'a') assert((await page.locator('.atlas-item').count()) === 21, 'atlas should list the core and 20 departments');
+      if (key === 'b') assert((await page.locator('.chapter').count()) === 20, 'expected 20 chapters');
+      const m = { mode, load_ms: load, transfer_kb: Math.round(bytes / 1024) };
+      if (mode === '3d') {
+        await page.waitForTimeout(1500);
+        const info = await page.evaluate(() => window.__concept.info());
+        if (key === 'a') assert(info.skills === 400 && info.agents === 60 && info.profiles === 40, `universe counts: ${JSON.stringify(info)}`);
+        const fps = await page.evaluate(() => new Promise((res) => { let n = 0; const t = performance.now(); const f = () => { n++; if (performance.now() - t < 3000) requestAnimationFrame(f); else res(n / ((performance.now() - t) / 1000)); }; requestAnimationFrame(f); }));
+        const heap = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
+        Object.assign(m, { fps: Math.round(fps * 10) / 10, heap_mb: heap ? Math.round(heap / 1048576) : null, draw_calls: info.calls, triangles: info.triangles, geometries: info.geometries, dpr: info.dpr, tier: info.tier });
+        const buf = await page.screenshot({ type: 'png' });
+        assert(buf.length > 40000, `screenshot suspiciously small (${buf.length} bytes)`);
+      }
+      metrics[`concept_${key}_${browserName}`] = m;
+      assert(!page.errors.length, page.errors.join('\n'));
+      assert(!page.external.length, `external requests: ${page.external.join(', ')}`);
+      await shot(page, `concept-${key}`);
+      await page.context().close();
+    });
+  }
+
+  await test('concept A: atlas, search, keyboard and core panel', async () => {
+    const page = await newPage(browser);
+    const step = (label, fn, timeout = 10000) => page.waitForFunction(fn, null, { timeout }).catch(() => { throw new Error(`timed out waiting for: ${label}`); });
+    const inPanel = () => document.querySelector('#panel').contains(document.activeElement);
+    await page.goto(SITE + CONCEPTS.a + '?modo=leve');
+    await page.locator('.atlas-item[data-go="core"]').click();
+    await step('core panel open with focus inside', inPanel);
+    assert(/Seis funções centrais/.test(await page.locator('#panel').innerText()), 'core panel content');
+    assert(/400/.test(await page.locator('.core-figures').innerText()), 'core figures');
+    await page.keyboard.press('Escape');
+    await step('panel closed after Escape', () => !document.querySelector('#panel').open);
+    await step('focus back on the core atlas item', () => document.activeElement?.dataset.go === 'core');
+    await page.keyboard.press('ArrowDown');
+    assert(await page.evaluate(() => document.activeElement?.dataset.go === 'ai'), 'arrow down should move to the next destination');
+    await page.keyboard.press('Enter');
+    await step('AI department in the panel', () => document.querySelector('#panel .dep-title')?.textContent.includes('Inteligência'));
+    assert(await page.evaluate(() => location.hash === '#regiao/ai'), 'hash should name the department');
+    await step('AI demo mounted', () => { const d = document.querySelector('#panel .demo'); return d && !d.hasAttribute('aria-busy'); }, 15000);
+    await step('focus inside the AI panel', inPanel);
+    await page.keyboard.press('Escape');
+    await step('panel closed after the second Escape', () => !document.querySelector('#panel').open);
+    await step('focus back on the AI atlas item', () => document.activeElement?.dataset.go === 'ai');
+    await page.locator('#find').fill('pbr-materials');
+    const visible = await page.locator('#atlas-list li:not([hidden])').count();
+    assert(visible === 1, `search should leave 1 destination, got ${visible}`);
+    await page.keyboard.press('Enter');
+    await step('graphics department from the search', () => document.querySelector('#panel .dep-title')?.textContent.includes('Gráficos'));
+    assert(!page.errors.length, page.errors.join('\n'));
+    await page.context().close();
+  });
+
+  await test('concept B: chapter demo dialog opens, works and returns focus', async () => {
+    const page = await newPage(browser);
+    await page.goto(SITE + CONCEPTS.b + '?modo=leve');
+    const btn = page.locator('.chapter [data-open="finance"]');
+    await btn.scrollIntoViewIfNeeded();
+    await btn.click();
+    await page.waitForSelector('#panel[open]');
+    await page.waitForFunction(() => { const d = document.querySelector('#panel .demo'); return d && !d.hasAttribute('aria-busy'); }, null, { timeout: 15000 });
+    assert((await page.locator('#panel .skillgrid li').count()) === 20, 'department should list 20 skills');
+    assert((await page.locator('#panel .status').count()) === 3, 'three status badges');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('#panel').open);
+    assert(await page.evaluate(() => document.activeElement?.dataset.open === 'finance'), 'focus should return to the opener');
+    assert(!page.errors.length, page.errors.join('\n'));
+    await page.context().close();
+  });
+
+  await test('concepts: widths 320 to 1920 without horizontal overflow', async () => {
+    for (const w of [320, 390, 768, 1024, 1440, 1920]) {
+      const page = await newPage(browser, { viewport: { width: w, height: w < 800 ? 800 : 900 }, hasTouch: w < 800, isMobile: isChromium && w < 800 });
+      for (const path of Object.values(CONCEPTS)) {
+        await page.goto(SITE + path + '?modo=leve');
+        await page.waitForTimeout(250);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        assert(over <= 1, `${path} at ${w}px: ${over}px of horizontal overflow`);
+      }
+      if (w === 320 || w === 1920) await shot(page, `concept-b-${w}`);
+      await page.context().close();
+    }
+  });
+
+  await test('concepts: accessibility (axe-core) and no-WebGL fallback', async () => {
+    const page = await newPage(browser, { bypassCSP: true });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const [key, path] of Object.entries(CONCEPTS)) {
+      await page.goto(SITE + path);
+      await sceneReady(page);
+      await axe(page, `concept-${key}`);
+      await page.goto(SITE + path + '?modo=leve#regiao/ai');
+      if (key === 'b') await page.locator('.chapter [data-open="ai"]').click();
+      await page.waitForSelector('#panel[open]');
+      await page.waitForFunction(() => { const d = document.querySelector('#panel .demo'); return d && !d.hasAttribute('aria-busy'); }, null, { timeout: 15000 });
+      await axe(page, `concept-${key}-panel`);
+    }
+    await page.context().close();
+    const p2 = await newPage(browser);
+    await p2.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
+    for (const path of Object.values(CONCEPTS)) {
+      await p2.goto(SITE + path);
+      assert(await p2.evaluate(() => document.documentElement.dataset.mode) === 'leve', `${path}: no-WebGL should switch to the light mode`);
+      assert(await p2.locator('h1').isVisible(), `${path}: heading hidden without WebGL`);
+    }
+    assert(await p2.locator('.chapter h3').first().isVisible(), 'chapters visible without WebGL');
+    assert(!p2.errors.length, p2.errors.join('\n'));
+    await p2.context().close();
   });
 
   await test('performance: load time, transfer size, frame rate and memory', async () => {

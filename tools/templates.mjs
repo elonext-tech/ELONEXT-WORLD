@@ -20,6 +20,8 @@ export function regions() {
   return REGIONS.map((r) => {
     const d = labs.departments.find((x) => x.id === r.id);
     if (!d) throw new Error(`department ${r.id} missing from labs.json`);
+    // ids and hues go into attributes and URLs: accept only safe shapes.
+    if (!/^[a-z0-9-]+$/.test(r.id) || !Number.isFinite(r.hue)) throw new Error(`unsafe region id or hue: ${r.id}`);
     return { ...r, ...d, n: d.order };
   });
 }
@@ -47,6 +49,9 @@ export function vars() {
     q7_mean: q.mean != null ? nf(q.mean, 1) : 'n/d', q7_min: q.min ?? 'n/d', q7_max: q.max ?? 'n/d',
     commit: labs.commit, commit_url: `${labs.source}/commit/${labs.commit}`, labs_date: labs.date, labs_url: labs.source,
     cov_used: cov.used, cov_shown: cov.shown, cov_na: cov.na, cov_total: cov.rows.length,
+    temporary_profiles: nf(c.temporary_profiles ?? 0),
+    lab_passed: Object.values(labs.testing_lab || {}).filter((x) => x === 'passed').length,
+    lab_pending: Object.values(labs.testing_lab || {}).filter((x) => x !== 'passed').length,
     version: pkg.version, site: SITE, repo: REPO, year: new Date().getFullYear(),
   };
 }
@@ -58,6 +63,8 @@ export function fill(html) {
     .replace(/<!--@labels-->/g, regionLabels())
     .replace(/<!--@demos-->/g, demoList())
     .replace(/<!--@lite-->/g, liteMap())
+    .replace(/<!--@chapters-->/g, chapters())
+    .replace(/<!--@atlas-->/g, atlas())
     .replace(/\{\{(\w+)\}\}/g, (m, k) => (k in v ? esc(v[k]) : m));
 }
 
@@ -85,6 +92,25 @@ function liteMap() {
     const rad = i % 2 ? 40 : 31;
     return `<button type="button" class="lite-node" data-open="${r.id}" style="--h:${r.hue};left:${(50 + Math.cos(a) * rad).toFixed(2)}%;top:${(50 + Math.sin(a) * rad).toFixed(2)}%"><span>${pad(r.n)}</span>${esc(r.name)}</button>`;
   }).join('');
+}
+
+/** Concept B: one chapter per department, readable without JavaScript. */
+function chapters() {
+  const all = regions();
+  return all.map((r, i) => `
+      <article class="chapter" data-index="${i}" style="--h:${r.hue}" aria-labelledby="ch-${r.id}">
+        <p class="ch-n"><span>${pad(r.n)}</span> / ${all.length} · ${esc(r.place)}</p>
+        <h3 id="ch-${r.id}">${esc(r.name)}</h3>
+        <p class="ch-pitch">${esc(r.pitch)}</p>
+        <ul class="ch-caps">${r.capabilities.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+        <p class="ch-meta">${r.skills.length} skills · ${Object.keys(r.agents).length} agentes · ${(r.profiles || []).length} perfis temporários</p>
+        <div class="ch-actions"><button type="button" class="btn" data-open="${r.id}">${esc(r.demo.title)}</button><a href="../departamentos/${r.id}/">Página do departamento</a></div>
+      </article>`).join('');
+}
+
+/** Concept A: the department list that drives the 3D atlas (and replaces it without WebGL). */
+function atlas() {
+  return regions().map((r) => `<li><button type="button" class="atlas-item" data-go="${r.id}" style="--h:${r.hue}"><span>${pad(r.n)}</span>${esc(r.name)}</button></li>`).join('');
 }
 
 function demoList() {

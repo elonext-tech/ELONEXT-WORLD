@@ -1,7 +1,7 @@
 {
  "source": "https://github.com/elonext-tech/AI-LABS",
- "commit": "9b0454a",
- "date": "2026-12-14",
+ "commit": "a736420",
+ "date": "2026-12-15",
  "counts": {
   "own_skills": 400,
   "third_party_skills": 73,
@@ -11,7 +11,8 @@
   "plugins": 9,
   "workflows": 3,
   "catalog_items": 587,
-  "python_tests": 111,
+  "python_tests": 141,
+  "temporary_profiles": 40,
   "audit_findings": 899,
   "audit_findings_fixed": 898
  },
@@ -25,6 +26,16 @@
   "min": 66,
   "max": 79,
   "read": 400
+ },
+ "testing_lab": {
+  "guard": "passed",
+  "catalog": "passed",
+  "skills-audit": "passed",
+  "agents-audit": "passed",
+  "mcp": "passed",
+  "isolation": "not run",
+  "portal-browser": "not run",
+  "live-models": "not run"
  },
  "departments": [
   {
@@ -59,6 +70,10 @@
     "token-optimization",
     "udp-learn",
     "udp-universal-v6"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -93,6 +108,10 @@
     "technical-debt-management",
     "technology-update-audit",
     "type-system-adoption"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -127,6 +146,10 @@
     "third-party-scripts",
     "web-components",
     "web-internationalization"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -161,6 +184,10 @@
     "service-authentication",
     "service-lifecycle",
     "webhook-delivery"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -195,6 +222,10 @@
     "table-partitioning",
     "time-series-data",
     "vector-search"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -229,6 +260,10 @@
     "ux-writing",
     "visual-benchmarking",
     "wireframing-prototyping"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -263,6 +298,10 @@
     "threejs-engineering",
     "webgl-webgpu",
     "webxr-experiences"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -297,6 +336,10 @@
     "mobile-testing",
     "react-native-engineering",
     "udp-android-oauth-check"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -331,6 +374,10 @@
     "vulnerability-disclosure",
     "vulnerability-management",
     "xss-prevention"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -365,6 +412,10 @@
     "linux-server-operations",
     "load-balancing",
     "serverless-functions"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -399,6 +450,10 @@
     "video-transcoding",
     "voice-audio-processing",
     "webrtc-engineer"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -433,6 +488,10 @@
     "unity-engineering",
     "unreal-engineering",
     "web-game-engines"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -467,6 +526,10 @@
     "temporal-durable-workflows",
     "web-scraping",
     "workflow-monitoring"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -501,6 +564,10 @@
     "service-virtualization-mocking",
     "test-data-management",
     "visual-regression"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -535,6 +602,10 @@
     "roadmap-planning",
     "scrum-practices",
     "stakeholder-communication"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -569,6 +640,10 @@
     "training-needs-analysis",
     "tutoring-mentoring",
     "universal-design-learning"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -603,6 +678,10 @@
     "structured-data-markup",
     "technical-seo",
     "utm-campaign-tracking"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -637,6 +716,10 @@
     "standard-operating-procedures",
     "strategic-planning-swot",
     "supplier-management"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -671,6 +754,10 @@
     "sql-analytics-queries",
     "survey-questionnaire-design",
     "time-series-forecasting"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   },
   {
@@ -705,6 +792,10 @@
     "tax-regime-planning",
     "treasury-cash-investments",
     "working-capital-cycle"
+   ],
+   "profiles": [
+    "researcher",
+    "tester"
    ]
   }
  ]

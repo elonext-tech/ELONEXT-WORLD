@@ -1,4 +1,4 @@
-import { h, fmt } from '../ui/dom.js';
+import { h, fmt, siteUrl } from '../ui/dom.js';
 import { buildIndex, route } from '../lib/router.js';
 import { REGIONS } from '../data/regions.js';
 import labs from '../data/labs.json';
@@ -9,7 +9,7 @@ export async function mount(root) {
   const status = h('p', { class: 'muted', role: 'status', text: 'Carregando o índice das skills…' });
   root.append(status);
   const t0 = performance.now();
-  const res = await fetch(new URL('data/skills.json', document.baseURI));
+  const res = await fetch(siteUrl('data/skills.json'));
   const { skills, commit } = await res.json();
   const index = buildIndex(skills);
   status.textContent = `${skills.length} skills indexadas em ${fmt(performance.now() - t0)} ms (AI-LABS ${commit}).`;

@@ -1,0 +1,247 @@
+{
+ "ai_labs_commit": "a736420",
+ "site_commit": "see PR",
+ "generated": "2026-12-15",
+ "entries": [
+  {
+   "task": "Corrigir publicação quebrada (CSS, logo, {{variáveis}}, 3D)",
+   "plan_level": 2,
+   "departments": [
+    "frontend"
+   ],
+   "skill": "frontend-build-tooling",
+   "agent": "udp_frontend (executor, seguido pelo agente autor)",
+   "result": "worked",
+   "evidence": "PR #1, docs/progress.md",
+   "note": "Ajudou a confirmar base relativa e build multipágina. Não cobre a causa real: Pages configurado como \"Deploy from a branch\" publica o main cru. Falta um passo de verificação do artefato publicado (comparar HTML servido com dist)."
+  },
+  {
+   "task": "Corrigir publicação quebrada (CSS, logo, {{variáveis}}, 3D)",
+   "plan_level": 2,
+   "departments": [
+    "frontend"
+   ],
+   "skill": "progressive-web-app",
+   "agent": "udp_frontend (executor, seguido pelo agente autor)",
+   "result": "worked",
+   "evidence": "public/sw.js versionado por build; teste \"PWA: manifest valid and offline reload\"",
+   "note": "Cache por versão evitou servir HTML antigo após a correção."
+  },
+  {
+   "task": "Corrigir publicação quebrada (CSS, logo, {{variáveis}}, 3D)",
+   "plan_level": 2,
+   "departments": [
+    "frontend"
+   ],
+   "skill": "rendering-strategies",
+   "agent": "udp_frontend (executor, seguido pelo agente autor)",
+   "result": "not_used",
+   "evidence": "docs/orquestracao/plano-correcao.json",
+   "note": "Sugerida pelo orquestrador, mas o site já era pré-renderizado em build; o problema era configuração do GitHub Pages, que nenhuma skill do departamento cobre."
+  },
+  {
+   "task": "Corrigir publicação quebrada (CSS, logo, {{variáveis}}, 3D)",
+   "plan_level": 2,
+   "departments": [
+    "delivery"
+   ],
+   "skill": "release-check",
+   "agent": "udp_release (auditor de entrega, papel seguido pelo agente autor)",
+   "result": "partial",
+   "evidence": "Validação Playwright da URL pública: 0 erros de console, 0 respostas 4xx/5xx",
+   "note": "Não foi sugerida pelo orquestrador para \"corrigir publicação\"; o roteador escolheu só frontend. A checagem pós-deploy deveria vir junto."
+  },
+  {
+   "task": "Conceito A · Digital Universe (/conceito-a/)",
+   "plan_level": 2,
+   "departments": [
+    "graphics"
+   ],
+   "skill": "interaction-3d",
+   "agent": "udp_graphics (executor, seguido pelo agente autor)",
+   "result": "worked",
+   "evidence": "src/concepts/a/scene.js; teste \"concept A: atlas, search, keyboard and core panel\"",
+   "note": "OrbitControls com amortecimento, picking por raycast, atalhos de teclado e lista DOM espelhando a cena. A skill não alertava para pinça multitoque disparando clique (achado do graphics_auditor)."
+  },
+  {
+   "task": "Conceito A · Digital Universe (/conceito-a/)",
+   "plan_level": 2,
+   "departments": [
+    "graphics"
+   ],
+   "skill": "pbr-materials",
+   "agent": "udp_graphics (executor, seguido pelo agente autor)",
+   "result": "partial",
+   "evidence": "src/concepts/a/scene.js (tiers high/medium)",
+   "note": "Transmissão física custa um passe extra por quadro; o auditor pediu material alternativo no tier medium. A skill deveria trazer a variante barata para celular como padrão."
+  },
+  {
+   "task": "Conceito A · Digital Universe (/conceito-a/)",
+   "plan_level": 2,
+   "departments": [
+    "graphics"
+   ],
+   "skill": "cinematic-scroll",
+   "agent": "udp_motion (planejador, seguido pelo agente autor)",
+   "result": "not_used",
+   "evidence": "docs/orquestracao/plano-conceito-a.json",
+   "note": "O conceito A é navegação espacial sem rolagem; a skill foi sugerida pela palavra \"cinematic\" na tarefa."
+  },
+  {
+   "task": "Conceito A · Digital Universe (/conceito-a/)",
+   "plan_level": 2,
+   "departments": [
+    "graphics"
+   ],
+   "skill": "threejs-engineering",
+   "agent": "udp_graphics (executor, seguido pelo agente autor)",
+   "result": "worked",
+   "evidence": "InstancedMesh: 400 skills, 60 agentes, 40 perfis em poucas chamadas de desenho; métricas em test-results/report.json",
+   "note": "Não foi sugerida pelo orquestrador, mas foi a mais útil. O roteador deveria incluí-la para \"universo 3D\"."
+  },
+  {
+   "task": "Conceito A · Digital Universe (/conceito-a/)",
+   "plan_level": 2,
+   "departments": [
+    "graphics"
+   ],
+   "skill": "motion-performance",
+   "agent": "udp_graphics (executor, seguido pelo agente autor)",
+   "result": "partial",
+   "evidence": "DPR adaptativo por p90 do tempo de quadro",
+   "note": "Faltou orientar parar o loop quando um modal cobre a cena e não recalcular instâncias com movimento reduzido (achados do auditor)."
+  },
+  {
+   "task": "Conceito B · Cinematic Experience (/conceito-b/)",
+   "plan_level": 2,
+   "departments": [
+    "graphics"
+   ],
+   "skill": "cinematic-scroll",
+   "agent": "udp_motion (planejador, seguido pelo agente autor)",
+   "result": "worked",
+   "evidence": "src/concepts/b/main.js (ScrollTrigger por capítulo)",
+   "note": "Funcionou. Faltou alertar que a cena carregada de forma assíncrona precisa sincronizar o capítulo ativo quando a página abre já rolada."
+  },
+  {
+   "task": "Conceito B · Cinematic Experience (/conceito-b/)",
+   "plan_level": 2,
+   "departments": [
+    "graphics"
+   ],
+   "skill": "gsap-motion",
+   "agent": "udp_motion (planejador, seguido pelo agente autor)",
+   "result": "partial",
+   "evidence": "Achado alto do frontend_auditor: gsap.from(opacity) deixava opacity 0.5 inline nos capítulos",
+   "note": "A skill não alerta que gsap.from lê o valor final do CSS computado e o fixa inline, conflitando com estados CSS."
+  },
+  {
+   "task": "Conceito B · Cinematic Experience (/conceito-b/)",
+   "plan_level": 2,
+   "departments": [
+    "graphics"
+   ],
+   "skill": "interaction-3d",
+   "agent": "udp_graphics (executor, seguido pelo agente autor)",
+   "result": "partial",
+   "evidence": "Paralaxe por ponteiro no conceito B",
+   "note": "Uso mínimo: o conceito B é guiado por rolagem; só a paralaxe do ponteiro se aplica."
+  },
+  {
+   "task": "Conceito B · Cinematic Experience (/conceito-b/)",
+   "plan_level": 2,
+   "departments": [
+    "graphics"
+   ],
+   "skill": "pbr-materials",
+   "agent": "udp_graphics (executor, seguido pelo agente autor)",
+   "result": "partial",
+   "evidence": "Logotipo em vidro (transmissão, dispersão, iridescência no tier high)",
+   "note": "Vidro sobre fundo preto renderiza cinza chapado; foi preciso um fundo em shader para a transmissão ter o que refratar. A skill deveria citar isso."
+  },
+  {
+   "task": "Testing Lab e auditoria independente das prévias",
+   "plan_level": 2,
+   "departments": [
+    "quality"
+   ],
+   "skill": "automated-testing",
+   "agent": "udp_testing (executor, seguido pelo agente autor)",
+   "result": "worked",
+   "evidence": "tests/e2e/run.mjs: testes dos conceitos (larguras 320 a 1920, axe, sem WebGL, desempenho)",
+   "note": "Pegou contraste insuficiente no conceito B antes do PR."
+  },
+  {
+   "task": "Testing Lab e auditoria independente das prévias",
+   "plan_level": 2,
+   "departments": [
+    "quality"
+   ],
+   "skill": "performance-engineering",
+   "agent": "udp_performance (planejador, seguido pelo agente autor)",
+   "result": "partial",
+   "evidence": "Métricas de carga, transferência, FPS e memória no relatório",
+   "note": "Sem GPU no contêiner (SwiftShader): FPS é piso, não medida de aparelho. Lighthouse não foi executado."
+  },
+  {
+   "task": "Testing Lab e auditoria independente das prévias",
+   "plan_level": 2,
+   "departments": [
+    "design"
+   ],
+   "skill": "accessibility-engineering",
+   "agent": "udp_accessibility (auditor, subagente independente)",
+   "result": "worked",
+   "evidence": "15 achados (contraste, foco em lista recolhida, rótulos de diálogo, teclado)",
+   "note": "Execução separada do autor. Todos os achados altos e médios corrigidos."
+  },
+  {
+   "task": "Testing Lab e auditoria independente das prévias",
+   "plan_level": 2,
+   "departments": [
+    "security"
+   ],
+   "skill": "xss-prevention",
+   "agent": "udp_security (auditor, subagente independente)",
+   "result": "worked",
+   "evidence": "Nenhum innerHTML; textContent em todo texto; ids validados no template",
+   "note": "Sem achados de XSS; dois endurecimentos baixos aplicados (escape de atributos, lista permitida de qualidade)."
+  },
+  {
+   "task": "Testing Lab e auditoria independente das prévias",
+   "plan_level": 2,
+   "departments": [
+    "security"
+   ],
+   "skill": "browser-security-headers",
+   "agent": "udp_security (auditor, subagente independente)",
+   "result": "worked",
+   "evidence": "CSP por meta em todas as páginas, teste \"security: CSP on every page\"",
+   "note": "GitHub Pages não permite cabeçalhos HTTP; a skill poderia citar o limite do meta CSP (sem frame-ancestors)."
+  },
+  {
+   "task": "Testing Lab e auditoria independente das prévias",
+   "plan_level": 2,
+   "departments": [
+    "graphics"
+   ],
+   "skill": "threejs-engineering",
+   "agent": "graphics_auditor (auditor, subagente independente)",
+   "result": "worked",
+   "evidence": "15 achados (vazamentos na perda de contexto, alocações por quadro, offset de câmera, multitoque)",
+   "note": "Revisão útil e concreta; achados aplicados."
+  },
+  {
+   "task": "Testing Lab e auditoria independente das prévias",
+   "plan_level": 2,
+   "departments": [
+    "frontend"
+   ],
+   "skill": "browser-compatibility",
+   "agent": "frontend_auditor (auditor, subagente independente)",
+   "result": "partial",
+   "evidence": "CI em Chromium, Firefox e WebKit",
+   "note": "Localmente só Chromium; Firefox e WebKit rodam no CI do PR."
+  }
+ ]
+}
