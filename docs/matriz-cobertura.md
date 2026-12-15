@@ -2,7 +2,7 @@
 
 Gerado por `npm run coverage:matrix` a partir de `src/data/regions.js` e `src/data/labs.json`. Não edite à mão.
 
-Fonte: EloNext AI-LABS, commit `9b0454a`. 400 skills próprias em 20 departamentos.
+Fonte: EloNext AI-LABS, commit `a736420`. 400 skills próprias em 20 departamentos.
 
 | Situação | Skills | Significado |
 |---|---:|---|

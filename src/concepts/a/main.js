@@ -50,7 +50,7 @@ function renderCore(box) {
   const nf = (n) => Number(n).toLocaleString('pt-BR');
   box.replaceChildren(
     h('p', { class: 'kicker', text: '00 · Núcleo' }),
-    h('h2', { class: 'dep-title', tabindex: '-1', text: 'EloNext AI-LABS' }),
+    h('h2', { class: 'dep-title', id: 'dep-core-title', tabindex: '-1', text: 'EloNext AI-LABS' }),
     h('p', { class: 'dep-pitch', text: 'A biblioteca que organiza o trabalho dos 20 departamentos. Um orquestrador mestre classifica cada tarefa em cinco níveis, do agente único ao trabalho entre departamentos, e monta a equipe.' }),
     h('dl', { class: 'core-figures' },
       [[c.own_skills, 'skills próprias'], [c.agents, 'agentes permanentes'], [c.temporary_profiles, 'perfis temporários'], [c.departments, 'departamentos']]
@@ -80,44 +80,63 @@ const body = document.getElementById('panel-body');
 let teardown = null;
 let current = null;
 
+const narrow = matchMedia('(max-width: 760px)');
+const canvas = document.getElementById('universe');
+let opener = null;
+
+function placeView() {
+  if (!universe || !panel.open || panel.matches(':modal')) { universe?.setInset(0); return; }
+  // Shift the view so the district sits in the gap between the panel and the atlas.
+  const left = panel.getBoundingClientRect().right;
+  const right = document.getElementById('atlas').getBoundingClientRect().left;
+  universe.setInset((left + right) / 2 - innerWidth / 2);
+}
+
 function show(id, { fly = true } = {}) {
   if (!ids.includes(id)) return;
   teardown?.();
   current = id;
   teardown = id === 'core' ? renderCore(body) : renderDepartment(body, id, { webgl, base: '../' });
+  panel.setAttribute('aria-labelledby', `dep-${id}-title`);
   if (!panel.open) {
-    const side = universe && !matchMedia('(max-width: 760px)').matches;
-    if (side) panel.show(); else panel.showModal();
+    opener = document.activeElement;
+    const side = universe && !narrow.matches;
+    if (side) panel.show();
+    else { panel.showModal(); universe?.stop(); }
     root.classList.add('panel-open');
-    if (side) {
-      // Shift the view so the district sits in the gap between the panel and the atlas.
-      const left = panel.getBoundingClientRect().right;
-      const right = document.getElementById('atlas').getBoundingClientRect().left;
-      universe.setInset((left + right) / 2 - innerWidth / 2);
-    }
   }
+  placeView();
   panel.querySelector('.panel-scroll').scrollTop = 0;
   body.querySelector('.dep-title')?.focus({ preventScroll: true });
   document.querySelectorAll('.atlas-item').forEach((b) => (b.dataset.go === id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
   if (fly) universe?.flyTo(id);
-  if (location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
+  const hash = `#regiao/${id}`;
+  if (location.hash !== hash) history.pushState(null, '', hash);
 }
 function overview() {
   if (panel.open) panel.close();
-  universe?.flyTo(null);
+  else universe?.flyTo(null);
 }
 panel.addEventListener('close', () => {
   root.classList.remove('panel-open');
-  universe?.setInset(0);
   teardown?.(); teardown = null; body.replaceChildren();
-  const back = document.querySelector(`.atlas-item[data-go="${current}"]`);
+  const back = opener?.isConnected && opener !== document.body ? opener : document.querySelector(`.atlas-item[data-go="${current}"]`);
   current = null;
   document.querySelectorAll('.atlas-item[aria-current]').forEach((b) => b.removeAttribute('aria-current'));
-  history.replaceState(null, '', location.pathname + location.search);
-  universe?.flyTo(null);
+  if (location.hash) history.pushState(null, '', location.pathname + location.search);
+  if (universe) { universe.setInset(0); if (!document.hidden) universe.start(); universe.flyTo(null); }
   back?.focus({ preventScroll: true });
 });
 document.getElementById('panel-close').addEventListener('click', () => panel.close());
+// A panel opened in one layout is reopened in the right mode when the layout changes.
+narrow.addEventListener('change', () => { if (panel.open && current) { const id = current; panel.close(); show(id, { fly: false }); } });
+addEventListener('resize', placeView);
+// Back and forward follow the hash.
+const fromHash = () => location.hash.slice(1).replace(/^regiao\//, '');
+addEventListener('popstate', () => {
+  const id = fromHash();
+  if (ids.includes(id)) { if (id !== current) show(id); } else if (panel.open) panel.close();
+});
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-go]');
@@ -126,17 +145,27 @@ document.addEventListener('click', (e) => {
   if (a) { e.preventDefault(); show(a.getAttribute('href').slice(8)); }
 });
 
-// Keyboard: arrows step through destinations, Esc returns to the overview.
+// Keyboard. Esc: overview. In the atlas, ↑/↓ move between destinations.
+// On the canvas: ←/→ change district, ↑/↓ tilt, +/- zoom.
 document.addEventListener('keydown', (e) => {
-  if (e.target.closest('input, textarea, select, .demo')) return;
-  if (e.key === 'Escape' && panel.open) { e.preventDefault(); overview(); return; }
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'Escape' && panel.open && !e.defaultPrevented && !e.target.closest('input, textarea, select')) { e.preventDefault(); overview(); return; }
+  const item = e.target.closest('.atlas-item');
+  if (item && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+    const items = [...document.querySelectorAll('#atlas-list li:not([hidden]) .atlas-item')];
+    const i = items.indexOf(item);
+    items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
+    e.preventDefault();
+    return;
+  }
+  if (!universe || e.target !== canvas) return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     const i = Math.max(0, ids.indexOf(current ?? 'core'));
-    const next = ids[(i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length];
     e.preventDefault();
-    show(next);
+    show(ids[(i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length]);
+    canvas.focus({ preventScroll: true });
+    return;
   }
-  if (!universe || e.target !== document.getElementById('universe')) return;
   const step = { ArrowUp: [0, -0.08], ArrowDown: [0, 0.08] }[e.key];
   if (step) { e.preventDefault(); universe.orbit(...step); }
   if (e.key === '+' || e.key === '=') universe.zoom(0.85);
@@ -168,25 +197,33 @@ find.addEventListener('keydown', (e) => {
 // Mobile: the atlas collapses into a sheet.
 const toggle = document.getElementById('atlas-toggle');
 const atlas = document.getElementById('atlas');
-toggle.addEventListener('click', () => {
-  const open = toggle.getAttribute('aria-expanded') !== 'true';
+const atlasList = document.getElementById('atlas-list');
+function setAtlas(open) {
   toggle.setAttribute('aria-expanded', String(open));
   atlas.classList.toggle('open', open);
-});
-function closeAtlasOnMobile() {
-  if (toggle.getAttribute('aria-expanded') === 'true') { toggle.setAttribute('aria-expanded', 'false'); atlas.classList.remove('open'); }
+  // Collapsed on a narrow screen, the list is out of sight: keep it out of the tab order too.
+  atlasList.inert = narrow.matches && !open && root.dataset.mode !== 'leve';
 }
+toggle.addEventListener('click', () => setAtlas(toggle.getAttribute('aria-expanded') !== 'true'));
+find.addEventListener('focus', () => { if (narrow.matches) setAtlas(true); });
+narrow.addEventListener('change', () => setAtlas(false));
+setAtlas(false);
+function closeAtlasOnMobile() { if (narrow.matches) setAtlas(false); }
 
 // Hover label that follows the hovered district.
 const label = document.getElementById('hover-label');
+let labelFrame = 0;
+let lastLabel = '';
 function trackLabel() {
   const id = universe?.hovered;
   const pos = id && universe.screenOf(id);
-  if (pos) {
-    label.hidden = false;
-    label.style.transform = `translate(${pos.x}px, ${pos.y}px) translate(-50%, -100%)`;
-  } else label.hidden = true;
-  requestAnimationFrame(trackLabel);
+  const next = pos ? `translate(${Math.round(pos.x)}px, ${Math.round(pos.y)}px) translate(-50%, -100%)` : '';
+  if (next !== lastLabel) {
+    lastLabel = next;
+    label.hidden = !next;
+    if (next) label.style.transform = next;
+  }
+  if (universe) labelFrame = requestAnimationFrame(trackLabel);
 }
 
 async function boot() {
@@ -196,7 +233,7 @@ async function boot() {
       const mobile = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
       const tier = ['high', 'medium'].includes(choice) ? choice : mobile || (navigator.hardwareConcurrency || 4) <= 4 ? 'medium' : 'high';
       universe = createUniverse({
-        canvas: document.getElementById('universe'),
+        canvas,
         departments: list,
         tier,
         reducedMotion: reduced,
@@ -207,8 +244,18 @@ async function boot() {
         },
       });
       window.__concept = { info: () => universe.info(), focus: () => universe.focus };
-      document.getElementById('universe').addEventListener('scene-lost', () => { universe = null; setMode('leve'); });
-      document.addEventListener('visibilitychange', () => (document.hidden ? universe?.stop() : universe?.start()));
+      canvas.addEventListener('scene-lost', () => {
+        cancelAnimationFrame(labelFrame);
+        universe?.dispose();
+        universe = null;
+        label.hidden = true;
+        setMode('leve');
+        setAtlas(false);
+      }, { once: true });
+      document.addEventListener('visibilitychange', () => {
+        if (!universe) return;
+        if (document.hidden) universe.stop(); else if (!panel.matches(':modal')) universe.start();
+      });
       universe.start();
       root.classList.add('scene-ready');
       requestAnimationFrame(trackLabel);
@@ -217,7 +264,8 @@ async function boot() {
       setMode('leve');
     }
   }
-  const start = location.hash.slice(1).replace(/^regiao\//, '');
+  setAtlas(false);
+  const start = fromHash();
   if (ids.includes(start)) show(start, { fly: true });
 }
 boot();

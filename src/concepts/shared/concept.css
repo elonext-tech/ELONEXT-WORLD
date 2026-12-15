@@ -60,8 +60,10 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em;
 .kicker { margin: 0; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .dep-title { margin: 6px 0 8px; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; letter-spacing: -0.02em; outline: none; }
 .dep-pitch { margin: 0 0 14px; color: #cdd8ef; }
-.statuses { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
-.status { font-size: 0.72rem; padding: 3px 10px; border-radius: 99px; border: 1px solid; cursor: help; }
+.statuses { list-style: none; padding: 0; display: grid; gap: 6px; margin: 0 0 18px; }
+.statuses li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.status-text { color: var(--muted); font-size: 0.8rem; }
+.status { flex: none; font-size: 0.72rem; padding: 3px 10px; border-radius: 99px; border: 1px solid; }
 .st-catalog { color: #a9c3ff; border-color: rgba(169, 195, 255, 0.4); }
 .st-sim { color: var(--warn); border-color: rgba(255, 210, 122, 0.4); }
 .st-real { color: var(--ok); border-color: rgba(95, 224, 176, 0.4); }

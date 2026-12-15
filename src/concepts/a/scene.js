@@ -229,6 +229,7 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
   const resize = () => {
     const w = canvas.clientWidth;
     const hh = canvas.clientHeight;
+    if (!w || !hh) return;
     renderer.setSize(w, hh, false);
     camera.aspect = w / hh;
     // Keeps the focused district centred in the area the side panel leaves free.
@@ -247,6 +248,8 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
   let hovered = null;
   let pendingMove = null;
   let down = null;
+  const pointers = new Set();
+  let multi = false;
   const pick = (x, y) => {
     const r = canvas.getBoundingClientRect();
     ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
@@ -255,13 +258,24 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
   };
   const ac = new AbortController();
   const opt = { signal: ac.signal };
-  canvas.addEventListener('pointermove', (e) => { pendingMove = e; }, opt);
-  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; controls.autoRotate = false; }, opt);
-  canvas.addEventListener('pointerup', (e) => {
-    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') pendingMove = e; }, opt);
+  canvas.addEventListener('pointerdown', (e) => {
+    pointers.add(e.pointerId);
+    if (pointers.size > 1) multi = true;
+    if (e.isPrimary) { down = { x: e.clientX, y: e.clientY }; multi = pointers.size > 1; }
+    controls.autoRotate = false;
+  }, opt);
+  const release = (e) => {
+    pointers.delete(e.pointerId);
+    const start = down;
+    if (e.isPrimary) down = null;
+    // A tap: primary pointer, no pinch during the gesture, barely moved.
+    if (e.type !== 'pointerup' || !e.isPrimary || multi || !start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) return;
     const id = pick(e.clientX, e.clientY);
     if (id) onPick?.(id);
-  }, opt);
+  };
+  canvas.addEventListener('pointerup', release, opt);
+  canvas.addEventListener('pointercancel', release, opt);
   canvas.addEventListener('pointerleave', () => { pendingMove = null; if (hovered) { hovered = null; onHover?.(null); } }, opt);
   canvas.addEventListener('wheel', () => { controls.autoRotate = false; }, { ...opt, passive: true });
 
@@ -319,12 +333,12 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
       pendingMove = null;
       if (id !== hovered) { hovered = id; canvas.style.cursor = id ? 'pointer' : ''; onHover?.(id); }
     }
-    animateInstances(t);
+    if (!reducedMotion) animateInstances(t);
     controls.update();
     renderer.render(scene, camera);
   }
 
-  const onLost = (e) => { e.preventDefault(); api.stop(); canvas.dispatchEvent(new CustomEvent('scene-lost', { bubbles: true })); };
+  const onLost = () => { api.stop(); canvas.dispatchEvent(new CustomEvent('scene-lost', { bubbles: true })); };
   canvas.addEventListener('webglcontextlost', onLost, opt);
 
   const api = {

@@ -22,9 +22,17 @@ const PROJECTS = {
 
 export const STATUS = {
   catalog: { label: 'Disponível no catálogo', cls: 'st-catalog', text: 'Skills e agentes documentados no AI-LABS.' },
-  simulation: { label: 'Simulação no navegador', cls: 'st-sim', text: 'Demonstração com dados sintéticos ou serviço simulado.' },
-  validated: { label: 'Validado em execução real', cls: 'st-real', text: 'Executado por testes automatizados neste site ou no Testing Lab.' },
+  simulation: { label: 'Simulação com dados sintéticos', cls: 'st-sim', text: 'A demonstração usa dados gerados no navegador, não um serviço em produção.' },
+  validated: { label: 'Validado em teste automatizado', cls: 'st-real', text: 'O resultado desta demonstração é conferido pela suíte ponta a ponta deste site em Chromium, Firefox e WebKit.' },
 };
+
+/** Demos whose results tests/e2e/run.mjs asserts ("demos produce correct results"). */
+export const TESTED = ['ai', 'software', 'frontend', 'backend', 'database', 'design', 'security', 'cloud', 'games', 'automation', 'quality', 'delivery', 'education', 'marketing', 'business', 'data', 'finance', 'mobile', 'communication'];
+/** Demos that run on synthetic data (they show the "Dados sintéticos" tag). */
+export const SYNTHETIC = ['business', 'cloud', 'data', 'database', 'delivery', 'finance', 'frontend'];
+
+/** The statuses that apply to one department, with evidence. */
+export const statusesOf = (id) => ['catalog', SYNTHETIC.includes(id) && 'simulation', TESTED.includes(id) && 'validated'].filter(Boolean);
 
 export function region(id) {
   const r = REGIONS.find((x) => x.id === id);
@@ -36,7 +44,7 @@ export const regions = () => REGIONS.map((r) => region(r.id));
 
 export function statusBadge(key) {
   const s = STATUS[key];
-  return h('span', { class: `status ${s.cls}`, title: s.text, text: s.label });
+  return h('span', { class: `status ${s.cls}`, text: s.label });
 }
 
 /** Renders the department into `root` and mounts its demo. Returns a cleanup function. */
@@ -50,7 +58,7 @@ export function renderDepartment(root, id, { webgl = true, base = '../' } = {}) 
     h('p', { class: 'kicker', text: `${String(r.order).padStart(2, '0')} · ${r.place}` }),
     h('h2', { class: 'dep-title', id: `dep-${id}-title`, tabindex: '-1', text: r.name }),
     h('p', { class: 'dep-pitch', text: r.pitch }),
-    h('div', { class: 'statuses' }, statusBadge('catalog'), statusBadge('simulation'), statusBadge('validated')),
+    h('ul', { class: 'statuses' }, statusesOf(id).map((k) => h('li', {}, statusBadge(k), h('span', { class: 'status-text', text: STATUS[k].text })))),
     h('section', { class: 'dep-demo', 'aria-labelledby': `demo-${id}` },
       h('h3', { id: `demo-${id}`, text: r.demo.title }), h('p', { class: 'muted', text: r.demo.text }), demoBox),
     h('div', { class: 'dep-cols' },

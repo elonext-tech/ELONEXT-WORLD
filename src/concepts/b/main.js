@@ -26,7 +26,7 @@ async function boot() {
   if (!webgl) return;
   const { createScene } = await import('./scene.js');
   const mobile = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-  const tier = params.get('qualidade') || (mobile || (navigator.hardwareConcurrency || 4) <= 4 ? 'medium' : 'high');
+  const tier = ['high', 'medium'].includes(params.get('qualidade')) ? params.get('qualidade') : (mobile || (navigator.hardwareConcurrency || 4) <= 4 ? 'medium' : 'high');
   try {
     scene = createScene({ canvas: document.getElementById('stage'), count: list.length, tier, reducedMotion: reduced });
   } catch {
@@ -35,14 +35,30 @@ async function boot() {
     return;
   }
   window.__concept = { info: () => scene.info(), state: scene.state };
-  document.getElementById('stage').addEventListener('scene-lost', () => { root.classList.add('no-webgl'); root.dataset.mode = 'leve'; });
+  document.getElementById('stage').addEventListener('scene-lost', () => {
+    scene?.dispose();
+    scene = null;
+    root.classList.add('no-webgl');
+    root.dataset.mode = 'leve';
+  }, { once: true });
+  // The page may load already scrolled: copy the active chapter into the new scene.
+  ScrollTrigger.getAll().forEach((t) => {
+    if (!t.isActive) return;
+    const el = t.trigger;
+    if (el.dataset.chapter) { scene.state.chapter = el.dataset.chapter; scene.state.p = t.progress; }
+    if (el.dataset.index) scene.state.active = Number(el.dataset.index);
+  });
   if (!reduced) {
     addEventListener('pointermove', (e) => {
+      if (!scene) return;
       scene.state.pointerX = (e.clientX / innerWidth) * 2 - 1;
       scene.state.pointerY = (e.clientY / innerHeight) * 2 - 1;
     }, { passive: true });
   }
-  document.addEventListener('visibilitychange', () => (document.hidden ? scene.stop() : scene.start()));
+  document.addEventListener('visibilitychange', () => {
+    if (!scene) return;
+    if (document.hidden) scene.stop(); else if (!panel.open) scene.start();
+  });
   scene.start();
   root.classList.add('scene-ready');
 }
@@ -57,7 +73,7 @@ document.querySelectorAll('[data-chapter]').forEach((el) => {
     end: 'bottom 55%',
     onToggle: (self) => {
       if (!self.isActive) return;
-      navLinks.forEach((a) => (a.dataset.ch === name ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
+      navLinks.forEach((a) => (a.dataset.ch === name ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
       if (scene) scene.state.chapter = name;
     },
     onUpdate: (self) => { if (scene && scene.state.chapter === name) scene.state.p = self.progress; },
@@ -78,7 +94,7 @@ document.querySelectorAll('.chapter').forEach((el) => {
 
 if (!reduced) {
   root.classList.add('motion');
-  gsap.utils.toArray('.reveal, .chapter, .work').forEach((el) => {
+  gsap.utils.toArray('.scene:not(.hero) .reveal, .work').forEach((el) => {
     gsap.from(el, { opacity: 0, y: 36, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
   });
   gsap.utils.toArray('.work').forEach((card) => {
@@ -100,17 +116,25 @@ let opener = null;
 function open(id) {
   if (!list.some((r) => r.id === id)) return;
   teardown?.();
-  opener = document.activeElement;
+  if (!panel.open) opener = document.activeElement;
   teardown = renderDepartment(body, id, { webgl, base: '../' });
-  panel.showModal();
+  panel.setAttribute('aria-labelledby', `dep-${id}-title`);
+  if (!panel.open) panel.showModal();
+  scene?.stop(); // the scene is hidden behind the modal: free the GPU for the demo
   body.querySelector('.dep-title')?.focus();
 }
-panel.addEventListener('close', () => { teardown?.(); teardown = null; body.replaceChildren(); opener?.focus?.(); });
+panel.addEventListener('close', () => {
+  teardown?.(); teardown = null; body.replaceChildren();
+  if (!document.hidden) scene?.start();
+  opener?.focus?.();
+});
 document.getElementById('panel-close').addEventListener('click', () => panel.close());
 panel.addEventListener('click', (e) => { if (e.target === panel) panel.close(); });
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-open]');
   if (b) open(b.dataset.open);
+  const a = e.target.closest('a[href^="#regiao/"]');
+  if (a) { e.preventDefault(); open(a.getAttribute('href').slice(8)); }
 });
 
 boot();

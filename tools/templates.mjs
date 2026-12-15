@@ -20,6 +20,8 @@ export function regions() {
   return REGIONS.map((r) => {
     const d = labs.departments.find((x) => x.id === r.id);
     if (!d) throw new Error(`department ${r.id} missing from labs.json`);
+    // ids and hues go into attributes and URLs: accept only safe shapes.
+    if (!/^[a-z0-9-]+$/.test(r.id) || !Number.isFinite(r.hue)) throw new Error(`unsafe region id or hue: ${r.id}`);
     return { ...r, ...d, n: d.order };
   });
 }
@@ -94,13 +96,14 @@ function liteMap() {
 
 /** Concept B: one chapter per department, readable without JavaScript. */
 function chapters() {
-  return regions().map((r, i) => `
+  const all = regions();
+  return all.map((r, i) => `
       <article class="chapter" data-index="${i}" style="--h:${r.hue}" aria-labelledby="ch-${r.id}">
-        <p class="ch-n"><span>${pad(r.n)}</span> / 20 · ${esc(r.place)}</p>
+        <p class="ch-n"><span>${pad(r.n)}</span> / ${all.length} · ${esc(r.place)}</p>
         <h3 id="ch-${r.id}">${esc(r.name)}</h3>
         <p class="ch-pitch">${esc(r.pitch)}</p>
         <ul class="ch-caps">${r.capabilities.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
-        <p class="ch-meta">${r.skills.length} skills · 3 agentes · 2 perfis temporários</p>
+        <p class="ch-meta">${r.skills.length} skills · ${Object.keys(r.agents).length} agentes · ${(r.profiles || []).length} perfis temporários</p>
         <div class="ch-actions"><button type="button" class="btn" data-open="${r.id}">${esc(r.demo.title)}</button><a href="../departamentos/${r.id}/">Página do departamento</a></div>
       </article>`).join('');
 }

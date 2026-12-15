@@ -45,6 +45,38 @@ Principais correções:
 - Acessibilidade: contraste do botão principal ajustado para 4,5:1 ou mais; o HUD do jogo não anuncia mais 60 vezes por segundo; conteúdo inerte durante a introdução; foco no título ao trocar de região.
 - Robustez: `localStorage` e `sessionStorage` bloqueados não quebram mais o site; o service worker só guarda respostas `ok` e sem query string.
 
+## Prévias dos conceitos A e B (1.1.0)
+
+Suíte local no Chromium: 23 de 23 aprovados, contando os 6 testes novos das prévias. Firefox e WebKit rodam no CI do PR.
+
+| Teste | O que verifica | Resultado |
+|---|---|---|
+| Carga e medição | Sem erros de console nem requisições externas. O conceito A desenha 400 skills, 60 agentes e 40 perfis. O conceito B tem 20 capítulos. O quadro não fica vazio. | ok |
+| Conceito A: atlas | Painel do núcleo, Esc devolve o foco, setas no atlas, `#regiao/<id>`, busca "pbr-materials" deixa 1 destino | ok |
+| Conceito B: diálogo | A demonstração de finanças monta, 20 skills e selos com evidência, Esc devolve o foco ao botão | ok |
+| Larguras | 320, 390, 768, 1024, 1440 e 1920 px sem rolagem horizontal | ok |
+| axe-core | As duas prévias e os painéis abertos, sem violações sérias ou críticas | ok (a primeira rodada achou contraste nos capítulos inativos do B, corrigido) |
+| Sem WebGL | As duas prévias mudam para o modo leve com todo o conteúdo | ok |
+| CSP e links | As prévias entram na checagem de CSP e de links internos | ok |
+
+Lighthouse 12 rodou localmente (Chromium sem GPU, servidor sem compressão). Acessibilidade e boas práticas deram 100 nas três páginas. O SEO das prévias deu 63 porque elas usam `noindex` de propósito. O desempenho ficou entre 31 e 73, e o detalhe está em [conceitos.md](conceitos.md). A meta de 90 não foi atingida neste ambiente.
+
+A auditoria independente das prévias rodou com quatro perfis em dois revisores separados do autor (`graphics_auditor` com `frontend_auditor`, e `udp_security` com `udp_accessibility`). Foram 30 achados. O único ponto sem achado foi XSS.
+
+Os achados altos e médios foram corrigidos:
+- Contraste dos capítulos inativos.
+- Lista recolhida do atlas que ainda recebia foco.
+- `gsap.from` que fixava a opacidade.
+- Liberação de recursos na perda de contexto.
+- Alocações por quadro.
+- Material mais leve no tier médio.
+- Cena parada sob o modal.
+- Modo do painel ao girar a tela.
+- Setas com modificadores.
+- Toque com pinça disparando clique.
+- Selo "validado" só com evidência.
+- Números do template vindos dos dados.
+
 ## Pendente
 
 - Rodar a suíte no Firefox e no WebKit (configurado no CI; o ambiente local tinha só o Chromium).

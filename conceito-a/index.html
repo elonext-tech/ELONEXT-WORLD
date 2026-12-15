@@ -16,11 +16,11 @@
 </head>
 <body>
 <a class="skip" href="#atlas">Ir para a lista de departamentos</a>
-<canvas class="universe" id="universe" tabindex="0" aria-label="Universo 3D. Arraste para girar, use a roda ou pinça para aproximar, setas para trocar de departamento e Esc para voltar à visão geral."></canvas>
+<canvas class="universe" id="universe" tabindex="0" role="application" aria-roledescription="universo 3D" aria-label="Universo da EloNext" aria-describedby="hint"></canvas>
 <p class="hover-label" id="hover-label" aria-hidden="true" hidden></p>
 
 <header class="bar">
-  <a class="brand" href="./"><img src="../logo.svg" alt="" width="26" height="26"><span>EloNext</span></a>
+  <a class="brand" href="../" aria-label="EloNext World, versão atual"><img src="../logo.svg" alt="" width="26" height="26"><span>EloNext</span></a>
   <span class="preview-tag">Conceito A · prévia</span>
   <nav aria-label="Prévias">
     <a href="../">Versão atual</a>
@@ -60,10 +60,9 @@
   <p class="hint" id="hint">Arraste para girar · role ou pince para aproximar · <kbd>←</kbd> <kbd>→</kbd> departamentos · <kbd>Esc</kbd> visão geral</p>
 </main>
 
-<dialog class="panel side" id="panel" aria-labelledby="panel-title">
+<dialog class="panel side" id="panel" aria-label="Detalhes">
   <div class="panel-scroll">
     <button type="button" class="panel-close" id="panel-close" aria-label="Fechar e voltar à visão geral">×</button>
-    <h2 class="sr-only" id="panel-title">Detalhes</h2>
     <div id="panel-body"></div>
   </div>
 </dialog>

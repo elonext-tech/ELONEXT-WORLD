@@ -49,14 +49,16 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
   scene.add(key, rim);
 
   // The mark: two crystal bars and the blue bar, as in the logo.
-  const glass = new THREE.MeshPhysicalMaterial({
-    color: 0xf4f8ff, metalness: 0, roughness: 0.04, transmission: 1, thickness: 0.9, ior: 1.6, dispersion: tier === 'high' ? 3 : 0,
-    iridescence: 0.35, iridescenceIOR: 1.3, clearcoat: 1, clearcoatRoughness: 0.03,
-    attenuationColor: new THREE.Color(0xbcd2ff), attenuationDistance: 1.8, envMapIntensity: 1.6,
-  });
+  // High tier: real transmission (an extra render pass). Medium: a cheaper translucent look.
+  const high = tier === 'high';
+  if (high) renderer.transmissionResolutionScale = 0.75;
+  const glass = new THREE.MeshPhysicalMaterial(high
+    ? { color: 0xf4f8ff, roughness: 0.04, transmission: 1, thickness: 0.9, ior: 1.6, dispersion: 3, iridescence: 0.35, iridescenceIOR: 1.3,
+      clearcoat: 1, clearcoatRoughness: 0.03, attenuationColor: new THREE.Color(0xbcd2ff), attenuationDistance: 1.8, envMapIntensity: 1.6 }
+    : { color: 0x1a2440, roughness: 0.06, metalness: 0.2, transparent: true, opacity: 0.82, clearcoat: 1, emissive: 0x0b1838, emissiveIntensity: 0.5, envMapIntensity: 1.8 });
   const blue = new THREE.MeshPhysicalMaterial({
-    color: 0x3265d9, metalness: 0.1, roughness: 0.1, transmission: 0.55, thickness: 0.8, ior: 1.5,
-    clearcoat: 1, emissive: 0x1d46b8, emissiveIntensity: 0.25, envMapIntensity: 1.1,
+    color: 0x3265d9, metalness: 0.1, roughness: 0.1, transmission: high ? 0.55 : 0, thickness: 0.8, ior: 1.5,
+    clearcoat: 1, emissive: 0x1d46b8, emissiveIntensity: high ? 0.25 : 0.45, envMapIntensity: 1.1,
   });
   const mark = new THREE.Group();
   const bars = BARS.map((pts, i) => {
@@ -118,6 +120,7 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
   let compact = false;
 
   const resize = () => {
+    if (!canvas.clientWidth || !canvas.clientHeight) return;
     width = canvas.clientWidth; height = canvas.clientHeight;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
@@ -132,12 +135,9 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
   ro.observe(canvas);
   resize();
 
-  /** Ring of department crystals around a chapter-dependent centre. */
-  const ringPos = (i, spin, cx, cy) => {
-    const a = (i / count) * Math.PI * 2 + spin;
-    const r = compact ? 1.05 : 1.55;
-    return [cx + Math.cos(a) * r, cy + Math.sin(a * 2) * 0.06, Math.sin(a) * r];
-  };
+  // Per-shard position and scale, eased toward the chapter's layout (no per-frame allocation).
+  const pos = new Float32Array(count * 3);
+  const scl = new Float32Array(count);
 
   function update(time) {
     const { chapter, p } = state;
@@ -164,22 +164,28 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
     const spin = chapter === 'departments' && state.active >= 0 ? -((state.active / count) * Math.PI * 2) - Math.PI / 2 : idle;
     const cx = compact ? 0 : chapter === 'lab' ? 2.3 : -2.3;
     const cy = compact ? 2.7 : 0;
-    shards.visible = shardVis > 0.01 || dummy.scale.x > 0.01;
+    const k = reducedMotion ? 1 : 0.1;
+    let maxScale = 0;
     for (let i = 0; i < count; i++) {
-      const [tx, ty, tz] = ringPos(i, spin, cx, cy);
-      shards.getMatrixAt(i, dummy.matrix);
-      dummy.matrix.decompose(dummy.position, dummy.quaternion, dummy.scale);
-      dummy.position.lerp(new THREE.Vector3(mix(cx, tx, shardVis), mix(cy, ty, shardVis), mix(0, tz, shardVis)), reducedMotion ? 1 : 0.1);
+      const a = (i / count) * Math.PI * 2 + spin;
+      const r = compact ? 1.05 : 1.55;
+      const o = i * 3;
+      pos[o] = mix(pos[o], mix(cx, cx + Math.cos(a) * r, shardVis), k);
+      pos[o + 1] = mix(pos[o + 1], mix(cy, cy + Math.sin(a * 2) * 0.06, shardVis), k);
+      pos[o + 2] = mix(pos[o + 2], Math.sin(a) * r * shardVis, k);
       const isActive = i === state.active && chapter === 'departments';
-      const s = shardVis * (isActive ? 1.8 : 1) * (compact ? 0.5 : 0.62);
-      dummy.scale.lerp(new THREE.Vector3(s, s, s), reducedMotion ? 1 : 0.12);
+      scl[i] = mix(scl[i], shardVis * (isActive ? 1.8 : 1) * (compact ? 0.5 : 0.62), reducedMotion ? 1 : 0.12);
+      maxScale = Math.max(maxScale, scl[i]);
+      dummy.position.set(pos[o], pos[o + 1], pos[o + 2]);
       dummy.rotation.set(0, time * 0.0006 * motion + i, 0);
+      dummy.scale.setScalar(Math.max(scl[i], 1e-4));
       dummy.updateMatrix();
       shards.setMatrixAt(i, dummy.matrix);
       shards.getColorAt(i, tmp);
       tmp.lerp(isActive ? accent : base, reducedMotion ? 1 : 0.15);
       shards.setColorAt(i, tmp);
     }
+    shards.visible = maxScale > 0.005;
     shards.instanceMatrix.needsUpdate = true;
     shards.instanceColor.needsUpdate = true;
 
@@ -208,7 +214,7 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
     renderer.render(scene, camera);
   }
 
-  const onLost = (e) => { e.preventDefault(); api.stop(); canvas.dispatchEvent(new CustomEvent('scene-lost', { bubbles: true })); };
+  const onLost = () => { api.stop(); canvas.dispatchEvent(new CustomEvent('scene-lost', { bubbles: true })); };
   canvas.addEventListener('webglcontextlost', onLost);
 
   const api = {
