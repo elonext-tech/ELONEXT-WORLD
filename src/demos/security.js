@@ -3,7 +3,7 @@ import { escapeHtml, passwordStrength, sha256Hex } from '../lib/security.js';
 
 export function mount(root) {
   const input = h('textarea', { rows: 3, spellcheck: false, 'aria-label': 'Entrada não confiável' });
-  input.value = '<img src=x onerror="alert(1)"> Olá <b>mundo</b>';
+  input.value = '<img src="#" onerror="alert(1)"> Olá <b>mundo</b>';
   const escaped = h('pre', { class: 'code' });
   const frame = h('iframe', { sandbox: '', title: 'Renderização isolada sem scripts', class: 'sandbox' });
   const run = () => {

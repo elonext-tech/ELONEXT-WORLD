@@ -69,7 +69,7 @@ async function newPage(browser, opts = {}) {
   const page = await ctx.newPage();
   page.errors = [];
   page.external = [];
-  page.on('pageerror', (e) => { if (!/Service worker is disabled because the context is sandboxed/.test(e.message)) page.errors.push(`pageerror: ${e.message}`); });
+  page.on('pageerror', (e) => { if (!/Service worker is disabled because the context is sandboxed/i.test(e.message)) page.errors.push(`pageerror: ${e.message}`); });
   page.on('console', (m) => { if (m.type() === 'error' && !NOISE.test(m.text())) page.errors.push(`console: ${m.text()}`); });
   page.on('request', (r) => { const u = r.url(); if (!u.startsWith(ORIGIN) && !u.startsWith('data:') && !u.startsWith('blob:') && !u.startsWith('about:')) page.external.push(u); });
   return page;
