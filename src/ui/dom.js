@@ -84,3 +84,9 @@ export function chart(canvas, series, { bars = false, yMax, labels } = {}) {
     }
   });
 }
+
+/** URL of a file at the site root, also from pages in subfolders (they declare <meta name="site-root">). */
+export function siteUrl(path) {
+  const root = document.querySelector('meta[name="site-root"]')?.content || './';
+  return new URL(path, new URL(root, document.baseURI)).href;
+}

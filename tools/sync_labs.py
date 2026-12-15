@@ -85,8 +85,15 @@ def main():
             "regulated": d.get("regulated", False),
             "agents": roles,
             "skills": sorted(n for n, s in own.items() if s["dept"] == d["id"]),
+            "profiles": sorted(d.get("profiles", {})),
         })
 
+    lab_file = labs / "docs/lab/results.json"
+    lab = {}
+    if lab_file.exists():
+        suites = json.loads(lab_file.read_text()).get("suites", {})
+        lab = {name: v.get("result") for name, v in suites.items()}
+    profiles = sum(len(d.get("profiles", {})) for d in depts["departments"])
     data = {
         "source": "https://github.com/elonext-tech/AI-LABS",
         "commit": commit,
@@ -101,11 +108,13 @@ def main():
             "workflows": counts["workflows"],
             "catalog_items": len(catalog),
             "python_tests": tests,
+            "temporary_profiles": profiles,
             "audit_findings": findings,
             "audit_findings_fixed": fixed,
         },
         "catalog_status": dict(status),
         "quality7": quality,
+        "testing_lab": lab,
         "departments": departments,
     }
     unassigned = [n for n, s in own.items() if not s["dept"]]

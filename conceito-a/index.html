@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; frame-src 'self' about:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Conceito A · EloNext Digital Universe</title>
+<meta name="description" content="Prévia de design: um universo navegável com o núcleo do AI-LABS e os 20 departamentos da EloNext Tech, com {{own_skills}} skills, {{agents}} agentes e {{temporary_profiles}} perfis temporários.">
+<meta name="robots" content="noindex">
+<meta name="site-root" content="../">
+<meta name="theme-color" content="#02040a">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="module" src="/src/concepts/a/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#atlas">Ir para a lista de departamentos</a>
+<canvas class="universe" id="universe" tabindex="0" aria-label="Universo 3D. Arraste para girar, use a roda ou pinça para aproximar, setas para trocar de departamento e Esc para voltar à visão geral."></canvas>
+<p class="hover-label" id="hover-label" aria-hidden="true" hidden></p>
+
+<header class="bar">
+  <a class="brand" href="./"><img src="../logo.svg" alt="" width="26" height="26"><span>EloNext</span></a>
+  <span class="preview-tag">Conceito A · prévia</span>
+  <nav aria-label="Prévias">
+    <a href="../">Versão atual</a>
+    <a href="../conceito-b/">Conceito B</a>
+  </nav>
+  <label class="quality"><span class="sr-only">Qualidade gráfica</span>
+    <select id="quality">
+      <option value="">Qualidade automática</option>
+      <option value="high">Alta</option>
+      <option value="medium">Média</option>
+      <option value="leve">Modo leve (sem 3D)</option>
+    </select>
+  </label>
+</header>
+
+<main id="conteudo">
+  <div class="intro">
+    <p class="eyebrow">EloNext Digital Universe</p>
+    <h1>Um núcleo. Vinte departamentos.</h1>
+    <p class="lead">No centro, o EloNext AI-LABS. Cada cristal é uma skill, cada farol é um agente e cada anel é um perfil temporário. Escolha um destino.</p>
+    <p class="counts"><b>{{own_skills}}</b> skills <b>{{agents}}</b> agentes <b>{{temporary_profiles}}</b> perfis <b>{{departments}}</b> departamentos</p>
+  </div>
+
+  <nav class="atlas" id="atlas" aria-label="Departamentos">
+    <div class="atlas-head">
+      <label for="find" class="sr-only">Buscar departamento ou skill</label>
+      <input id="find" type="search" placeholder="Buscar departamento ou skill" autocomplete="off" maxlength="80">
+      <button type="button" class="atlas-toggle" id="atlas-toggle" aria-expanded="false" aria-controls="atlas-list">Departamentos</button>
+    </div>
+    <p class="find-status" id="find-status" role="status"></p>
+    <ul id="atlas-list">
+      <li><button type="button" class="atlas-item core-item" data-go="core"><span>00</span>Núcleo AI-LABS</button></li>
+<!--@atlas-->
+    </ul>
+  </nav>
+
+  <p class="hint" id="hint">Arraste para girar · role ou pince para aproximar · <kbd>←</kbd> <kbd>→</kbd> departamentos · <kbd>Esc</kbd> visão geral</p>
+</main>
+
+<dialog class="panel side" id="panel" aria-labelledby="panel-title">
+  <div class="panel-scroll">
+    <button type="button" class="panel-close" id="panel-close" aria-label="Fechar e voltar à visão geral">×</button>
+    <h2 class="sr-only" id="panel-title">Detalhes</h2>
+    <div id="panel-body"></div>
+  </div>
+</dialog>
+
+<footer class="foot"><span>Desenvolvido por EloNext · prévia de design, não substitui a versão atual</span> <a href="../privacidade.html">Privacidade</a></footer>
+</body>
+</html>
