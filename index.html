@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; frame-src 'self' about:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>EloNext World · Universo tecnológico da EloNext Tech</title>
+<meta name="description" content="Explore os 20 departamentos da EloNext Tech em um universo 3D interativo, com demonstrações que funcionam no navegador e indicadores verificáveis do EloNext AI-LABS.">
+<link rel="canonical" href="{{site}}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="EloNext World">
+<meta property="og:title" content="EloNext World · Universo tecnológico da EloNext Tech">
+<meta property="og:description" content="20 regiões, {{own_skills}} skills próprias e {{agents}} agentes do EloNext AI-LABS, com demonstrações reais no navegador.">
+<meta property="og:url" content="{{site}}">
+<meta property="og:image" content="{{site}}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#03050b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"EloNext Tech","url":"{{site}}","logo":"{{site}}icon-512.png","sameAs":["https://github.com/elonext-tech"]},{"@type":"WebSite","name":"EloNext World","url":"{{site}}","inLanguage":"pt-BR"}]}</script>
+<script type="module" src="/src/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+
+<div class="intro" id="intro" hidden>
+  <div class="intro-inner">
+    <img src="logo.svg" alt="" width="56" height="56" class="intro-logo">
+    <p class="intro-kicker">EloNext Tech apresenta</p>
+    <p class="intro-title">EloNext <b>World</b></p>
+    <p class="intro-line">20 departamentos. Um universo.</p>
+  </div>
+  <button type="button" class="intro-skip" id="intro-skip">Pular introdução <kbd>Esc</kbd></button>
+</div>
+
+<canvas id="world" class="world-canvas" aria-hidden="true"></canvas>
+<div class="world-labels" id="world-labels" aria-label="Regiões do universo" role="group"><!--@labels--></div>
+
+<header class="topbar" id="topo">
+  <a class="brand" href="#inicio" aria-label="EloNext World, início"><img src="logo.svg" alt="" width="28" height="28"><span>EloNext <b>World</b></span></a>
+  <nav class="nav" id="nav" aria-label="Seções">
+    <a href="#universo">Universo</a>
+    <a href="#departamentos">Departamentos</a>
+    <a href="#demonstracoes">Demonstrações</a>
+    <a href="#servicos">Serviços</a>
+    <a href="#indicadores">Indicadores</a>
+    <a href="#contato">Contato</a>
+  </nav>
+  <div class="top-actions">
+    <button type="button" class="mode" id="mode" aria-pressed="false" title="Desliga o 3D e as animações; o conteúdo continua igual">Modo leve</button>
+    <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Abrir menu"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="conteudo">
+  <section class="hero" id="inicio" aria-labelledby="hero-title">
+    <div class="wrap hero-inner">
+      <p class="eyebrow">EloNext Tech · EloNext AI-LABS</p>
+      <h1 id="hero-title">Um universo onde cada departamento <span class="grad">mostra o que sabe fazer.</span></h1>
+      <p class="lead">20 regiões, {{own_skills}} skills próprias e {{agents}} agentes do EloNext AI-LABS. Cada região traz uma demonstração que funciona aqui, no seu navegador.</p>
+      <div class="cta">
+        <a class="btn primary" href="#universo">Explorar o universo</a>
+        <a class="btn ghost" href="#departamentos">Ver os 20 departamentos</a>
+      </div>
+      <ul class="hero-stats" aria-label="Números do AI-LABS">
+        <li><strong>{{departments}}</strong><span>departamentos</span></li>
+        <li><strong>{{own_skills}}</strong><span>skills próprias</span></li>
+        <li><strong>{{agents}}</strong><span>agentes</span></li>
+        <li><strong>20</strong><span>demonstrações</span></li>
+      </ul>
+    </div>
+    <p class="scroll-hint" aria-hidden="true"><span></span>Role para entrar</p>
+  </section>
+
+  <section class="universe" id="universo" aria-labelledby="universo-title">
+    <div class="universe-sticky">
+      <div class="lite-map" id="lite-map" aria-label="Mapa das regiões"><span class="lite-core" aria-hidden="true">AI-LABS</span><!--@lite--></div>
+      <div class="universe-hud">
+        <button type="button" class="chip" id="explore" aria-pressed="false">Explorar livremente</button>
+        <p class="hud-hint" id="hud-hint">Arraste para girar. Clique ou toque em uma região. Teclado: Tab entre as regiões.</p>
+      </div>
+    </div>
+    <div class="universe-steps wrap">
+      <article class="step glass">
+        <p class="eyebrow">01 · O núcleo</p>
+        <h2 id="universo-title">Orquestração no centro</h2>
+        <p>No meio do universo está o AI-LABS: catálogo, roteamento de tarefas e agentes com papéis separados de planejador, executor e auditor. Nenhum agente aprova o próprio trabalho.</p>
+      </article>
+      <article class="step glass">
+        <p class="eyebrow">02 · As regiões</p>
+        <h2>20 departamentos em órbita</h2>
+        <p>Cada cristal é um departamento com 20 skills e 3 agentes. As linhas de luz mostram o caminho das tarefas do núcleo até a área certa.</p>
+      </article>
+      <article class="step glass">
+        <p class="eyebrow">03 · Sua vez</p>
+        <h2>Escolha uma região</h2>
+        <p>Abra qualquer departamento para ver capacidades, agentes, skills e uma demonstração funcional. Sem cadastro e sem enviar dados.</p>
+        <a class="btn primary" href="#departamentos">Lista completa</a>
+      </article>
+    </div>
+  </section>
+
+  <div class="solid">
+  <section class="section wrap" id="sobre" aria-labelledby="sobre-title">
+    <p class="eyebrow">Sobre a EloNext</p>
+    <h2 id="sobre-title">Engenharia com evidência</h2>
+    <div class="two">
+      <p class="lead">A EloNext Tech mantém o <a href="{{labs_url}}">EloNext AI-LABS</a>, uma biblioteca de skills e agentes de IA organizada em 20 departamentos, com catálogo bilíngue, portal estático e orquestração local com aprovação humana. O EloNext World é a vitrine dessa biblioteca e também um teste prático dela.</p>
+      <ul class="principles">
+        <li><strong>Evidência antes de afirmação.</strong> Números com fonte e commit; o que não foi testado é dito.</li>
+        <li><strong>Privacidade por padrão.</strong> Este site não usa cookies, rastreadores nem serviços de terceiros.</li>
+        <li><strong>Revisão humana.</strong> Publicação e merge nunca são automáticos no AI-LABS.</li>
+        <li><strong>Acessível e leve.</strong> Tudo funciona por teclado e há um modo sem 3D.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section wrap" id="departamentos" aria-labelledby="dep-title">
+    <p class="eyebrow">Departamentos</p>
+    <h2 id="dep-title">As 20 regiões</h2>
+    <p class="lead">Cada região tem identidade própria, capacidades, três agentes e uma demonstração.</p>
+    <ol class="depts"><!--@departments--></ol>
+  </section>
+
+  <section class="section wrap" id="servicos" aria-labelledby="serv-title">
+    <p class="eyebrow">Serviços</p>
+    <h2 id="serv-title">O que a EloNext pode construir</h2>
+    <p class="lead">Linhas de trabalho descritas pela capacidade técnica documentada no AI-LABS. Escopo, prazo e investimento são definidos em conversa direta.</p>
+    <ul class="services">
+      <li class="glass"><h3>Sites e experiências 3D</h3><p>Sites institucionais, portfólios, WebGL e animação com acessibilidade e modo leve.</p><a href="#regiao/graphics">Ver a região de gráficos 3D</a></li>
+      <li class="glass"><h3>Aplicativos web e mobile</h3><p>PWAs, apps híbridos e nativos, com offline e publicação nas lojas.</p><a href="#regiao/mobile">Ver a região mobile</a></li>
+      <li class="glass"><h3>APIs e sistemas</h3><p>Backends, bancos de dados, autenticação e integrações com contratos e testes.</p><a href="#regiao/backend">Ver a região de backend</a></li>
+      <li class="glass"><h3>IA aplicada e automação</h3><p>Fluxos com LLMs, roteamento, avaliação e etapas com aprovação humana.</p><a href="#regiao/ai">Ver o centro de inteligência</a></li>
+      <li class="glass"><h3>Dados e painéis</h3><p>Análise exploratória, qualidade de dados, previsão e visualização.</p><a href="#regiao/data">Ver a região de dados</a></li>
+      <li class="glass"><h3>Segurança e qualidade</h3><p>Auditoria defensiva, cabeçalhos, testes automatizados e desempenho medido.</p><a href="#regiao/security">Ver a região de segurança</a></li>
+      <li class="glass"><h3>Educação e conteúdo</h3><p>Cursos, avaliações, SEO técnico e comunicação de marca.</p><a href="#regiao/education">Ver a região de educação</a></li>
+      <li class="glass"><h3>Gestão e finanças</h3><p>Ferramentas de processos, indicadores, fluxo de caixa e análise de investimentos.</p><a href="#regiao/finance">Ver a região de finanças</a></li>
+    </ul>
+  </section>
+
+  <section class="section wrap" id="demonstracoes" aria-labelledby="demo-title">
+    <p class="eyebrow">Demonstrações</p>
+    <h2 id="demo-title">20 demonstrações funcionais</h2>
+    <p class="lead">Rodam no seu navegador, sem servidor e sem enviar dados. Quando há dados, eles são sintéticos e identificados como tal.</p>
+    <ol class="demos"><!--@demos--></ol>
+  </section>
+
+  <section class="section wrap" id="projetos" aria-labelledby="proj-title">
+    <p class="eyebrow">Projetos</p>
+    <h2 id="proj-title">Projetos públicos</h2>
+    <ul class="projects">
+      <li class="glass"><p class="tag shown">Disponível</p><h3>EloNext AI-LABS</h3><p>Biblioteca de {{own_skills}} skills próprias e {{agents}} agentes em {{departments}} departamentos, com busca, roteamento e testes.</p><a href="{{labs_url}}">Repositório</a></li>
+      <li class="glass"><p class="tag shown">Disponível</p><h3>Portal do AI-LABS</h3><p>Portal estático de busca no catálogo, com índice BM25 servido junto do site.</p><a href="https://elonext-tech.github.io/AI-LABS/">Abrir o portal</a></li>
+      <li class="glass"><p class="tag used">Versão {{version}}</p><h3>EloNext World</h3><p>Este site: universo 3D, 20 demonstrações, testes automatizados e publicação por pipeline.</p><a href="{{repo}}">Repositório</a></li>
+    </ul>
+  </section>
+
+  <section class="section wrap" id="laboratorio" aria-labelledby="lab-title">
+    <p class="eyebrow">Laboratório de inovação</p>
+    <h2 id="lab-title">Experimentos em andamento</h2>
+    <ul class="lab">
+      <li><p class="tag dev">Em pesquisa</p><h3>Roteamento por departamento</h3><p>Seleção de skills por BM25 com conjuntos de validação (holdouts) escritos antes de cada mudança, para que melhorias não sejam ajustadas ao teste.</p><a href="{{labs_url}}/blob/main/docs/progress.md">Registro de progresso</a></li>
+      <li><p class="tag dev">Em pesquisa</p><h3>Nota de qualidade 7.0</h3><p>Auditoria automática de 100 pontos com teto de 79 sem revisão humana. Média atual das {{own_skills}} skills: {{q7_mean}} (mínimo {{q7_min}}, máximo {{q7_max}}).</p><a href="{{labs_url}}/blob/main/docs/quality.md">Critérios</a></li>
+      <li><p class="tag dev">Em desenvolvimento</p><h3>AI-LABS 8.0</h3><p>Orquestrador central, memória coletiva de tarefas e laboratório de testes para os 60 agentes. Ainda não concluído.</p><a href="{{labs_url}}">Acompanhar</a></li>
+      <li><p class="tag used">Neste site</p><h3>Renderização adaptativa</h3><p>O universo mede o tempo de cada quadro e reduz a resolução sozinho quando o aparelho não acompanha.</p><a href="#regiao/quality">Monitor de quadros</a></li>
+    </ul>
+  </section>
+
+  <section class="section wrap" id="tecnologias" aria-labelledby="tec-title">
+    <p class="eyebrow">Tecnologias</p>
+    <h2 id="tec-title">Feito com padrões abertos</h2>
+    <ul class="tech">
+      <li><strong>Three.js</strong><span>Cena 3D, materiais físicos (PBR), ambiente e shaders GLSL próprios.</span></li>
+      <li><strong>WebGL 2</strong><span>Renderização do universo. <span id="webgpu">WebGPU: verificando…</span></span></li>
+      <li><strong>GSAP</strong><span>Voos de câmera e introdução cinematográfica.</span></li>
+      <li><strong>Web Audio, Web Crypto, Canvas 2D</strong><span>Demonstrações locais, sem servidor.</span></li>
+      <li><strong>PWA</strong><span>Manifesto e service worker para abrir offline depois da primeira visita.</span></li>
+      <li><strong>Vite</strong><span>Build com divisão de código: o 3D e cada demonstração carregam só quando usados.</span></li>
+      <li><strong>Playwright e axe-core</strong><span>Testes de navegação, acessibilidade, responsividade e desempenho no CI.</span></li>
+      <li><strong>GitHub Actions e Pages</strong><span>Testes e publicação, sem custo de hospedagem.</span></li>
+    </ul>
+  </section>
+
+  <section class="section wrap" id="indicadores" aria-labelledby="ind-title">
+    <p class="eyebrow">Indicadores verificáveis</p>
+    <h2 id="ind-title">Números com fonte</h2>
+    <p class="lead">Lidos do catálogo do AI-LABS no commit <a href="{{commit_url}}"><code>{{commit}}</code></a> ({{labs_date}}). Separados pelo que está disponível, testado e em desenvolvimento.</p>
+    <div class="kpi-groups">
+      <section class="glass"><h3><span class="tag shown">Disponível</span></h3>
+        <ul class="kpi"><li><strong>{{own_skills}}</strong>skills próprias</li><li><strong>{{agents}}</strong>agentes com papel definido</li><li><strong>{{departments}}</strong>departamentos completos</li><li><strong>{{third_party}}</strong>skills de terceiros catalogadas</li><li><strong>{{commands}}</strong>comandos e <strong>{{plugins}}</strong> plugins</li></ul></section>
+      <section class="glass"><h3><span class="tag used">Testado</span></h3>
+        <ul class="kpi"><li><strong>{{python_tests}}</strong>testes automatizados no AI-LABS</li><li><strong>{{own_skills}}</strong>skills lidas na auditoria 7.0</li><li><strong>{{findings_fixed}}</strong>de {{findings}} achados corrigidos</li><li><strong>{{q7_mean}}</strong>nota média 7.0 (teto automático 79)</li><li><strong id="site-tests">—</strong>verificações deste site passando no seu navegador</li></ul></section>
+      <section class="glass"><h3><span class="tag dev">Em desenvolvimento</span></h3>
+        <ul class="kpi"><li><strong>{{experimental}}</strong>itens do catálogo ainda marcados como experimentais</li><li>Revisão humana independente das skills: pendente</li><li>Benchmark com modelos reais: pendente</li><li>AI-LABS 8.0 (orquestrador central): em andamento</li></ul></section>
+    </div>
+    <p class="note">Cobertura deste projeto: {{cov_used}} skills usadas no desenvolvimento, {{cov_shown}} demonstradas nas regiões e {{cov_na}} sem aplicação aqui, de {{cov_total}}. <a href="{{repo}}/blob/main/docs/matriz-cobertura.md">Matriz completa</a>.</p>
+  </section>
+
+  <section class="section wrap" id="portfolio" aria-labelledby="port-title">
+    <p class="eyebrow">Portfólio</p>
+    <h2 id="port-title">Capturas das demonstrações</h2>
+    <p class="lead">Imagens geradas pelos testes automatizados deste site, na última build.</p>
+    <ul class="gallery" id="gallery">
+      <li><figure><img src="portfolio/universo.jpg" alt="Universo 3D com o núcleo e as 20 regiões" loading="lazy" width="1280" height="800"><figcaption>Universo 3D</figcaption></figure></li>
+      <li><figure><img src="portfolio/regiao-graphics.jpg" alt="Painel da região de gráficos 3D com material PBR" loading="lazy" width="1280" height="800"><figcaption>Material PBR</figcaption></figure></li>
+      <li><figure><img src="portfolio/regiao-ai.jpg" alt="Roteador de skills indicando departamentos para uma tarefa" loading="lazy" width="1280" height="800"><figcaption>Roteador de skills</figcaption></figure></li>
+      <li><figure><img src="portfolio/regiao-finance.jpg" alt="Calculadora de VPL, TIR e comparação Price e SAC" loading="lazy" width="1280" height="800"><figcaption>Finanças</figcaption></figure></li>
+      <li><figure><img src="portfolio/mobile.jpg" alt="Site em tela de celular" loading="lazy" width="390" height="844"><figcaption>Celular</figcaption></figure></li>
+      <li><figure><img src="portfolio/leve.jpg" alt="Mapa das regiões no modo leve, sem 3D" loading="lazy" width="1280" height="800"><figcaption>Modo leve</figcaption></figure></li>
+    </ul>
+  </section>
+
+  <section class="section wrap" id="documentacao" aria-labelledby="doc-title">
+    <p class="eyebrow">Documentação</p>
+    <h2 id="doc-title">Para quem vai manter</h2>
+    <ul class="docs">
+      <li><a href="{{repo}}#readme">Instalação e comandos</a></li>
+      <li><a href="{{repo}}/blob/main/docs/arquitetura.md">Arquitetura e decisões</a></li>
+      <li><a href="{{repo}}/blob/main/docs/testes.md">Testes e evidências</a></li>
+      <li><a href="{{repo}}/blob/main/docs/seguranca.md">Segurança</a></li>
+      <li><a href="{{repo}}/blob/main/docs/matriz-cobertura.md">Matriz de cobertura das skills</a></li>
+      <li><a href="{{labs_url}}/blob/main/docs/departments.md">Departamentos do AI-LABS</a></li>
+    </ul>
+  </section>
+
+  <section class="section wrap contact" id="contato" aria-labelledby="cont-title">
+    <p class="eyebrow">Contato</p>
+    <h2 id="cont-title">Vamos conversar sobre o seu projeto</h2>
+    <p class="lead">O canal público da EloNext Tech é o GitHub. Este site não tem formulário e não coleta dados.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/elonext-tech">Perfil da EloNext no GitHub</a>
+      <a class="btn ghost" href="{{repo}}/issues">Abrir uma conversa</a>
+    </div>
+  </section>
+  </div>
+</main>
+
+<dialog class="region" id="region" aria-labelledby="region-title">
+  <div class="region-inner">
+    <header class="region-head">
+      <p class="eyebrow" id="region-kicker"></p>
+      <h2 id="region-title" tabindex="-1"></h2>
+      <button type="button" class="close" id="region-close" aria-label="Fechar a região">×</button>
+    </header>
+    <div class="region-body" id="region-body"></div>
+    <nav class="region-nav" aria-label="Navegar entre regiões">
+      <button type="button" class="chip" id="region-prev"></button>
+      <button type="button" class="chip" id="region-next"></button>
+    </nav>
+  </div>
+</dialog>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand" href="#inicio"><img src="logo.svg" alt="" width="24" height="24"><span>EloNext <b>World</b></span></a>
+    <p>Desenvolvido por EloNext · versão {{version}} · dados do AI-LABS em <a href="{{commit_url}}">{{commit}}</a></p>
+    <p><a href="privacidade.html">Privacidade</a> · <a href="{{repo}}">Código-fonte</a> · <a href="#topo">Voltar ao topo</a></p>
+  </div>
+</footer>
+<noscript><p class="noscript">Sem JavaScript, o universo 3D e as demonstrações ficam desligados. Todo o texto e as <a href="departamentos/ai/">páginas dos departamentos</a> continuam disponíveis.</p></noscript>
+</body>
+</html>
