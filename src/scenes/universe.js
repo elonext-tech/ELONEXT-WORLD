@@ -6,7 +6,8 @@
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { studioEnvironment } from './studio.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { gsap } from 'gsap';
 
 const RADIUS = 15;
@@ -18,7 +19,47 @@ export function districtPosition(i, n) {
   return new THREE.Vector3(Math.cos(a) * r, (i % 2 ? 0.6 : 0), Math.sin(a) * r);
 }
 
-export function createUniverse({ canvas, departments, tier = 'high', reducedMotion = false, onPick, onHover }) {
+/** One emblem per department, so each district reads differently at a glance. */
+function emblemGeometry(shape) {
+  const G = THREE;
+  const at = (g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { g.rotateX(rx); g.rotateY(ry); g.rotateZ(rz); g.translate(x, y, z); return g; };
+  const merge = (parts) => mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)));
+  switch (shape) {
+    // Processing core: a faceted core inside two crossed orbit rings.
+    case 'icosa': return merge([new G.IcosahedronGeometry(0.5, 0), at(new G.TorusGeometry(0.78, 0.035, 8, 64), 0, 0, 0, Math.PI / 2.3), at(new G.TorusGeometry(0.78, 0.035, 8, 64), 0, 0, 0, Math.PI / 2.3, 0, Math.PI / 2.2)]);
+    // Modular architecture: interlocking modules of different sizes.
+    case 'box': return merge([at(new G.BoxGeometry(0.55, 0.55, 0.55), -0.28, -0.28, 0), at(new G.BoxGeometry(0.42, 0.42, 0.42), 0.3, -0.34, 0.1), at(new G.BoxGeometry(0.48, 0.48, 0.48), 0.05, 0.25, -0.05, 0, 0.5), at(new G.BoxGeometry(0.26, 0.26, 0.26), 0.42, 0.22, 0.2)]);
+    // Interfaces: three screens in an arc, the middle one forward.
+    case 'octa': return merge([at(new G.BoxGeometry(0.62, 0.9, 0.04), 0, 0, 0.08), at(new G.BoxGeometry(0.5, 0.74, 0.04), -0.6, -0.04, -0.12, 0, 0.55), at(new G.BoxGeometry(0.5, 0.74, 0.04), 0.6, -0.04, -0.12, 0, -0.55)]);
+    case 'dodeca': return new G.DodecahedronGeometry(0.75, 0);
+    // Visual studio: a lens ring around a sphere.
+    case 'torus': return merge([at(new G.TorusGeometry(0.6, 0.1, 20, 64), 0, 0, 0, Math.PI / 2.4), new G.SphereGeometry(0.3, 32, 20)]);
+    case 'knot': return new G.TorusKnotGeometry(0.42, 0.13, 120, 14);
+    // Systems infrastructure: a server rack of four units.
+    case 'cylinder': { const parts = []; for (let i = 0; i < 4; i++) parts.push(at(new G.BoxGeometry(0.9, 0.2, 0.6), 0, -0.36 + i * 0.25)); parts.push(at(new G.BoxGeometry(0.05, 1.05, 0.05), -0.47, 0, 0.3), at(new G.BoxGeometry(0.05, 1.05, 0.05), 0.47, 0, 0.3)); return merge(parts); }
+    // Devices: a phone in front of a tablet.
+    case 'capsule': return merge([at(new G.BoxGeometry(0.42, 0.84, 0.05), 0.22, -0.06, 0.12, 0, -0.2), at(new G.BoxGeometry(0.78, 1.0, 0.05), -0.2, 0.06, -0.12, 0, 0.25)]);
+    // Test laboratory: a flask.
+    case 'prism': return merge([at(new G.ConeGeometry(0.55, 0.8, 32, 1, true), 0, -0.2), at(new G.CylinderGeometry(0.15, 0.15, 0.5, 24, 1, true), 0, 0.42), at(new G.CylinderGeometry(0.55, 0.55, 0.04, 32), 0, -0.6)]);
+    case 'tower': return new G.CylinderGeometry(0.22, 0.5, 1.5, 6);
+    // Financial intelligence: stacks of coins rising.
+    case 'coin': { const parts = []; [2, 3, 5].forEach((n, x) => { for (let y = 0; y < n; y++) parts.push(at(new G.CylinderGeometry(0.22, 0.22, 0.09, 32), (x - 1) * 0.5, -0.45 + y * 0.11)); }); return merge(parts); }
+    case 'cloud': return merge([at(new G.SphereGeometry(0.42, 24, 16), -0.35), at(new G.SphereGeometry(0.5, 24, 16), 0.1, 0.12), at(new G.SphereGeometry(0.36, 24, 16), 0.5, -0.05)]);
+    case 'bars': return merge([at(new G.BoxGeometry(0.26, 0.6, 0.26), -0.38, -0.3), at(new G.BoxGeometry(0.26, 1, 0.26), 0, -0.1), at(new G.BoxGeometry(0.26, 1.4, 0.26), 0.38, 0.1)]);
+    // Information store: three stacked disks.
+    case 'stack': return merge([0, 1, 2].map((i) => at(new G.CylinderGeometry(0.55, 0.55, 0.24, 48), 0, -0.32 + i * 0.32)));
+    // Planning board: three columns with different amounts of work.
+    case 'grid': { const parts = []; [3, 2, 1].forEach((n, x) => { for (let y = 0; y < n; y++) parts.push(at(new G.BoxGeometry(0.3, 0.2, 0.05), (x - 1) * 0.38, 0.32 - y * 0.26)); }); parts.push(at(new G.BoxGeometry(1.2, 0.9, 0.02), 0, 0.06, -0.06)); return merge(parts); }
+    case 'rings': return merge([new G.TorusGeometry(0.6, 0.06, 12, 64), at(new G.TorusGeometry(0.6, 0.06, 12, 64), 0, 0, 0, Math.PI / 2), at(new G.TorusGeometry(0.6, 0.06, 12, 64), 0, 0, 0, 0, Math.PI / 2)]);
+    case 'gear': { const parts = [at(new G.CylinderGeometry(0.5, 0.5, 0.24, 36), 0, 0, 0, Math.PI / 2)]; for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; parts.push(at(new G.BoxGeometry(0.18, 0.2, 0.24), Math.cos(a) * 0.58, Math.sin(a) * 0.58, 0, 0, 0, a)); } return merge(parts); }
+    case 'shield': { const sh = new G.Shape(); sh.moveTo(0, 0.7); sh.quadraticCurveTo(0.55, 0.62, 0.6, 0.45); sh.quadraticCurveTo(0.55, -0.3, 0, -0.75); sh.quadraticCurveTo(-0.55, -0.3, -0.6, 0.45); sh.quadraticCurveTo(-0.55, 0.62, 0, 0.7); const g = new G.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 3 }); g.translate(0, 0, -0.1); return g; }
+    case 'book': return merge([at(new G.BoxGeometry(0.6, 0.85, 0.06), -0.27, 0, 0, 0, 0.45), at(new G.BoxGeometry(0.6, 0.85, 0.06), 0.27, 0, 0, 0, -0.45)]);
+    case 'beacon': return merge([at(new G.ConeGeometry(0.42, 0.9, 32), 0, -0.2), at(new G.SphereGeometry(0.24, 24, 16), 0, 0.42)]);
+    default: return new G.OctahedronGeometry(0.8, 0);
+  }
+}
+
+export function createUniverse({ canvas, departments, tier = 'high', reducedMotion = false, embedded = false, onPick, onHover }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: tier === 'high', powerPreference: 'high-performance' });
   let dprCap = tier === 'high' ? 1.75 : 1.25;
   renderer.setPixelRatio(Math.min(devicePixelRatio, dprCap));
@@ -27,15 +68,12 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
   renderer.setClearColor(0x02040a, 1);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x02040a, 0.012);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const env = pmrem.fromScene(room, 0.04).texture;
-  room.dispose();
+  scene.fog = new THREE.FogExp2(0x02040a, 0.016);
+  const env = studioEnvironment(renderer);
   scene.environment = env;
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
-  camera.position.set(0, 26, 44);
+  camera.position.set(0, 19, 33);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.06;
@@ -46,6 +84,16 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
   controls.autoRotate = !reducedMotion;
   controls.autoRotateSpeed = 0.25;
   controls.keys = {};
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  // Embedded in a scrolling page, the scene only takes the wheel and one-finger
+  // drags after the visitor chooses to explore, so the page keeps scrolling.
+  let exploring = !embedded;
+  const applyExplore = () => {
+    controls.enableZoom = exploring;
+    controls.enableRotate = exploring || !coarse;
+    canvas.style.touchAction = exploring ? 'none' : 'pan-y';
+  };
+  applyExplore();
 
   const key = new THREE.DirectionalLight(0xffffff, 2);
   key.position.set(10, 20, 8);
@@ -53,7 +101,7 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
   const coreLight = new THREE.PointLight(0x4f86ff, 60, 30, 2);
   scene.add(key, fill, coreLight);
 
-  const disposables = [env, pmrem];
+  const disposables = [env];
   const track = (...xs) => { disposables.push(...xs); return xs[0]; };
 
   // Ground: a dark mirror-like disc with a soft blue pool of light (shader).
@@ -87,16 +135,19 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
     sp.set([Math.sin(v) * Math.cos(u) * r, Math.cos(v) * r, Math.sin(v) * Math.sin(u) * r], i * 3);
   }
   starGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-  scene.add(new THREE.Points(starGeo, track(new THREE.PointsMaterial({ color: 0xcfdcff, size: 0.6, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.7 }))));
+  scene.add(new THREE.Points(starGeo, track(new THREE.PointsMaterial({ color: 0xcfdcff, size: 1.4, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.7 }))));
 
   // Core: glass shell, blue heart, six satellites (central functions).
   const coreGroup = new THREE.Group();
   const shell = new THREE.Mesh(track(new THREE.IcosahedronGeometry(2.6, 1)), track(new THREE.MeshPhysicalMaterial({
     color: 0xeef4ff, roughness: 0.05, metalness: 0, transmission: tier === 'high' ? 1 : 0, transparent: tier !== 'high', opacity: tier === 'high' ? 1 : 0.35,
-    thickness: 1.2, ior: 1.45, clearcoat: 1, flatShading: true, envMapIntensity: 1.3,
+    thickness: 0.5, ior: 1.4, clearcoat: 1, flatShading: true, envMapIntensity: 2.2, emissive: 0x16306e, emissiveIntensity: 0.35,
+    attenuationColor: new THREE.Color(0xa9c4ff), attenuationDistance: 3, specularIntensity: 1,
   })));
   shell.userData.pick = 'core';
   const heart = new THREE.Mesh(track(new THREE.IcosahedronGeometry(1.1, 3)), track(new THREE.MeshStandardMaterial({ color: 0x2f6bff, emissive: 0x2f6bff, emissiveIntensity: 1.6, roughness: 0.3 })));
+  const facets = new THREE.LineSegments(track(new THREE.EdgesGeometry(shell.geometry)), track(new THREE.LineBasicMaterial({ color: 0x9fbcff, transparent: true, opacity: 0.35 })));
+  shell.add(facets);
   coreGroup.add(shell, heart);
   const satGeo = track(new THREE.OctahedronGeometry(0.32, 0));
   const satMat = track(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.1, clearcoat: 1, emissive: 0x9fbcff, emissiveIntensity: 0.25 }));
@@ -117,12 +168,14 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
   const n = departments.length;
   const platGeo = track(new THREE.CylinderGeometry(2.4, 2.6, 0.35, 6));
   const platMat = track(new THREE.MeshPhysicalMaterial({ color: 0x0b1224, metalness: 0.6, roughness: 0.35, clearcoat: 0.6, envMapIntensity: 0.8 }));
-  const monoGeo = track(new THREE.BoxGeometry(0.9, 3.4, 0.9));
+  const monoGeo = track(new THREE.BoxGeometry(0.42, 2.6, 0.42));
   const monoMat = track(new THREE.MeshPhysicalMaterial(tier === 'high'
-    ? { color: 0xf3f7ff, roughness: 0.05, transmission: 1, thickness: 0.9, ior: 1.5, iridescence: 0.3, clearcoat: 1, attenuationColor: new THREE.Color(0xbcd2ff), attenuationDistance: 2, envMapIntensity: 1.4 }
-    : { color: 0xcfdcff, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.78, iridescence: 0.4, clearcoat: 1, emissive: 0x16306e, emissiveIntensity: 0.6, envMapIntensity: 1.6 }));
+    ? { color: 0xf3f7ff, roughness: 0.05, transmission: 1, thickness: 0.6, ior: 1.5, clearcoat: 1, attenuationColor: new THREE.Color(0xbcd2ff), attenuationDistance: 2, envMapIntensity: 1.4 }
+    : { color: 0xcfdcff, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.7, clearcoat: 1, emissive: 0x16306e, emissiveIntensity: 0.5, envMapIntensity: 1.6 }));
+  const emblems = [];
   const edgeGeo = track(new THREE.TorusGeometry(2.5, 0.03, 4, 6));
-  const linkMat = track(new THREE.LineBasicMaterial({ color: 0x5b8cff, transparent: true, opacity: 0.22 }));
+  const linkMat = track(new THREE.LineBasicMaterial({ color: 0x5b8cff, transparent: true, opacity: 0.1 }));
+  const linkPts = [];
   const platforms = [];
   const centers = [];
   const edges = [];
@@ -135,19 +188,32 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
     const plat = new THREE.Mesh(platGeo, platMat);
     plat.userData.pick = d.id;
     const mono = new THREE.Mesh(monoGeo, monoMat);
-    mono.position.y = 1.9;
+    mono.position.y = 1.5;
     mono.userData.pick = d.id;
-    const edgeMat = track(new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(d.hue / 360, 0.85, 0.62), transparent: true, opacity: 0.55 }));
+    const hue = new THREE.Color().setHSL(d.hue / 360, 0.7, 0.62);
+    const emblemMat = track(new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color().setHSL(d.hue / 360, 0.55, 0.72), roughness: 0.1, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06,
+      emissive: hue, emissiveIntensity: 0.4, envMapIntensity: 1.5, iridescence: tier === 'high' ? 0.25 : 0,
+    }));
+    const emblem = new THREE.Mesh(track(emblemGeometry(d.shape)), emblemMat);
+    emblem.position.y = 3.95;
+    emblem.scale.setScalar(1.35);
+    emblem.userData.pick = d.id;
+    emblems.push(emblem);
+    const edgeMat = track(new THREE.MeshBasicMaterial({ color: hue, transparent: true, opacity: 0.55 }));
     const edge = new THREE.Mesh(edgeGeo, edgeMat);
     edge.rotation.x = Math.PI / 2;
     edge.position.y = 0.19;
     edges.push(edge);
-    g.add(plat, mono, edge);
+    g.add(plat, mono, edge, emblem);
     scene.add(g);
-    platforms.push(plat, mono);
-    const lg = track(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 3.2, 0), new THREE.Vector3(p.x, 0.2 + p.y, p.z)]));
-    scene.add(new THREE.Line(lg, linkMat));
+    platforms.push(plat, mono, emblem);
+    linkPts.push(0, 3.2, 0, p.x, 0.2 + p.y, p.z);
   });
+  // All 20 links in one draw call.
+  const links = new THREE.BufferGeometry();
+  links.setAttribute('position', new THREE.Float32BufferAttribute(linkPts, 3));
+  scene.add(new THREE.LineSegments(track(links), linkMat));
 
   // Instanced counts.
   const skillTotal = departments.reduce((s, d) => s + d.skills.length, 0);
@@ -167,8 +233,7 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
 
   const skillSlots = [];
   const agentSlots = [];
-  const cUsed = new THREE.Color(0x6f9bff);
-  const cShown = new THREE.Color(0x8ff0d0);
+  const tint = new THREE.Color();
   const cBase = new THREE.Color(0xdfe8ff);
   const dummy = new THREE.Object3D();
   let si = 0;
@@ -179,14 +244,14 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
     d.skills.forEach((s, k) => {
       const a = (k / d.skills.length) * TAU;
       skillSlots.push({ c, a, r: 1.55 + (k % 2) * 0.25, y: 0.75 + (k % 4) * 0.28 });
-      skills.setColorAt(si++, d.used.includes(s) ? cUsed : d.shown.includes(s) ? cShown : cBase);
+      skills.setColorAt(si++, tint.copy(cBase).lerp(new THREE.Color().setHSL(d.hue / 360, 0.8, 0.7), 0.18 + (k % 3) * 0.06));
     });
     Object.keys(d.agents).forEach((_, k) => {
       agentSlots.push({ c, a: (k / 3) * TAU + i });
       ai++;
     });
     (d.profiles || []).forEach((_, k) => {
-      dummy.position.set(c.x, c.y + 1.4 + k * 1.1, c.z);
+      dummy.position.set(c.x, c.y + 1.1 + k * 0.6, c.z);
       dummy.rotation.set(Math.PI / 2, 0, 0);
       const s = 1.05 - k * 0.2;
       dummy.scale.set(s, s, s);
@@ -209,7 +274,7 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
     skills.instanceMatrix.needsUpdate = true;
     agentSlots.forEach((s, k) => {
       const a = s.a - spin * 2.2;
-      dummy.position.set(s.c.x + Math.cos(a) * 0.85, s.c.y + 4.15 + Math.sin(a * 2) * 0.12, s.c.z + Math.sin(a) * 0.85);
+      dummy.position.set(s.c.x + Math.cos(a) * 0.95, s.c.y + 2.6 + Math.sin(a * 2) * 0.1, s.c.z + Math.sin(a) * 0.95);
       dummy.rotation.set(0, 0, 0);
       dummy.updateMatrix();
       agents.setMatrixAt(k, dummy.matrix);
@@ -222,6 +287,7 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
     });
     shell.rotation.y = spin * 0.6;
     heart.scale.setScalar(1 + (reducedMotion ? 0 : Math.sin(t * 0.0016) * 0.04));
+    emblems.forEach((e, k) => { e.rotation.y = spin * 3 + k; e.position.y = 3.75 + (reducedMotion ? 0 : Math.sin(t * 0.0009 + k) * 0.08); });
   }
 
   // Sizing and adaptive resolution.
@@ -277,7 +343,7 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
   canvas.addEventListener('pointerup', release, opt);
   canvas.addEventListener('pointercancel', release, opt);
   canvas.addEventListener('pointerleave', () => { pendingMove = null; if (hovered) { hovered = null; onHover?.(null); } }, opt);
-  canvas.addEventListener('wheel', () => { controls.autoRotate = false; }, { ...opt, passive: true });
+  canvas.addEventListener('wheel', () => { if (exploring) controls.autoRotate = false; }, { ...opt, passive: true });
 
   const projected = new THREE.Vector3();
   function screenOf(id) {
@@ -301,7 +367,7 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
     let pos;
     if (id === 'core' || id == null) {
       target = new THREE.Vector3(0, id ? 3 : 0, 0);
-      pos = id ? new THREE.Vector3(0, 7, 13) : new THREE.Vector3(0, 26, 44);
+      pos = id ? new THREE.Vector3(0, 7, 13) : new THREE.Vector3(0, 19, 33);
     } else {
       const i = departments.findIndex((d) => d.id === id);
       const c = centers[i];
@@ -343,6 +409,7 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
 
   const api = {
     flyTo,
+    setExplore(on) { exploring = !!on || !embedded; applyExplore(); if (on) controls.autoRotate = false; },
     setInset(px) { inset = Math.round(px); resize(); },
     screenOf,
     get focus() { return focus; },
@@ -351,6 +418,7 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
     zoom(f) { controls.autoRotate = false; const v = camera.position.clone().sub(controls.target); const len = Math.min(controls.maxDistance, Math.max(controls.minDistance, v.length() * f)); camera.position.copy(controls.target).add(v.setLength(len)); },
     start() { if (!running) { running = true; last = performance.now(); renderer.setAnimationLoop(frame); } },
     stop() { running = false; renderer.setAnimationLoop(null); },
+    get running() { return running; },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, dpr: renderer.getPixelRatio(), tier, skills: skillTotal, agents: agentTotal, profiles: profTotal }),
     dispose() {
       api.stop();

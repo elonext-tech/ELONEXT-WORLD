@@ -2,6 +2,30 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.0.0] - 2026-12-15
+
+### Alterado
+- Nova página inicial comercial: logotipo em vidro 3D com iluminação de estúdio gerada no navegador, cinco linhas de solução, universo navegável incorporado, processo de trabalho, projetos, diferenciais, sobre, tecnologias, departamentos e contato.
+- Universo 3D: cada departamento tem uma estrutura própria (núcleo de processamento, módulos, telas, rack de servidores, discos, lente, dispositivos, escudo, nuvem, laboratório, quadro de planejamento, livro, farol, edifício, barras, moedas e outras), núcleo de vidro facetado e controles que não prendem a rolagem da página. Versão em tela cheia em `/universo/`.
+- Projetos com problema, objetivo, solução, tecnologia, resultado e link, ilustrados com imagens renderizadas da própria cena em vez de capturas de teste.
+- Código reorganizado em `src/scenes`, `src/ui`, `src/data`, `src/styles` e `src/previews`.
+
+### Removido
+- Registros internos do repositório público e do site publicado: resultados de testes, notas de qualidade, achados de auditoria, matriz de uso das skills, planos do orquestrador e registro de continuidade. Eles ficam no repositório privado da EloNext. O histórico do Git continua intacto.
+- Campos `quality7`, `testing_lab` e de auditoria em `src/data/labs.json`.
+
+### Adicionado
+- Teste da camada pública (`tests/unit/public-layer.test.mjs`): impede que registros internos voltem ao repositório ou ao build.
+- O workflow de publicação espera o build legado do Pages terminar antes de publicar `dist/`.
+- Testes ponta a ponta para a nova página: soluções, projetos, atlas, universo em tela cheia, sete larguras de 320 a 1920 px e as prévias.
+- Teclado no universo: Enter abre o departamento focado, as setas continuam navegando no universo em tela cheia, e uma região viva anuncia o destino.
+
+### Corrigido
+- Texto do universo em tela cheia sobre a cena 3D: agora tem fundo próprio e contraste legível.
+- Menu móvel: o foco vai para o primeiro link e o conteúdo atrás fica inerte.
+- Página 404 e páginas de departamento com a mesma identidade da página inicial.
+- Workflows com permissões por job e sem credenciais persistidas no checkout.
+
 ## [1.1.0] - 2026-12-15
 
 ### Adicionado

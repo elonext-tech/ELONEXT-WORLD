@@ -1,5 +1,5 @@
 /* Base shared by both concept previews: palette, type, buttons, department detail. */
-@import '../../styles/demos.css';
+@import '../styles/demos.css';
 
 @font-face {
   font-family: 'Manrope';

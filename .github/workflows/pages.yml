@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -17,9 +15,13 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
@@ -34,9 +36,31 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # While Settings > Pages > Source is still "Deploy from a branch", GitHub also
+      # runs its legacy build for every push to main and publishes the raw sources.
+      # Wait for that build to finish so this deployment of dist/ is the last one.
+      - name: Wait for the legacy branch build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          type=$(gh api "repos/$REPO/pages" --jq '.build_type' 2>/dev/null || echo unknown)
+          echo "Pages build type: $type"
+          [ "$type" = "legacy" ] || exit 0
+          for i in $(seq 1 40); do
+            read -r commit status < <(gh api "repos/$REPO/pages/builds/latest" --jq '"\(.commit) \(.status)"' 2>/dev/null || echo "none none")
+            echo "legacy build: $commit $status"
+            if [ "$commit" = "$SHA" ] && { [ "$status" = "built" ] || [ "$status" = "errored" ]; }; then exit 0; fi
+            sleep 15
+          done
+          echo "Legacy build for $SHA not seen after 10 minutes; deploying anyway."
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

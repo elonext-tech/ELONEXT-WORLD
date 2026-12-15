@@ -1,18 +1,18 @@
 /**
- * Concept A · EloNext Digital Universe.
+ * EloNext universe in full screen.
  * A navigable 3D universe: the AI-LABS core and 20 department districts.
  * The DOM atlas mirrors the scene, so every destination is reachable by
  * keyboard, screen reader and without WebGL.
  */
-import '../shared/concept.css';
-import './style.css';
-import labs from '../../data/labs.json';
-import { h } from '../../ui/dom.js';
-import { renderDepartment, regions, hasWebGL, prefersReducedMotion } from '../shared/department.js';
+import './styles/main.css';
+import './styles/universe-page.css';
+import labs from './data/labs.json';
+import { h } from './ui/dom.js';
+import { renderDepartment, regions, hasWebGL, prefersReducedMotion } from './ui/department.js';
 
 const params = new URLSearchParams(location.search);
 const reduced = prefersReducedMotion();
-const choice = params.get('modo') === 'leve' ? 'leve' : params.get('qualidade') || '';
+const choice = params.get('modo') === 'leve' ? 'leve' : (['high', 'medium'].includes(params.get('qualidade')) ? params.get('qualidade') : '');
 const webgl = choice !== 'leve' && hasWebGL();
 const root = document.documentElement;
 const list = regions();
@@ -43,7 +43,6 @@ const FUNCTIONS = [
   ['Recursos e segurança', 'Orçamento e autorização por papel antes de cada ação.'],
   ['Gateway multi-IA', 'Exporta agentes para outros provedores sem chamar a rede.'],
 ];
-const LAB = { passed: ['ok', 'aprovada'], 'not run': ['muted', 'não executada'] };
 
 function renderCore(box) {
   const c = labs.counts;
@@ -57,19 +56,14 @@ function renderCore(box) {
         .map(([v, l]) => h('div', {}, h('dt', { text: nf(v) }), h('dd', { text: l })))),
     h('section', {}, h('h3', { text: 'Seis funções centrais' }),
       h('ol', { class: 'functions' }, FUNCTIONS.map(([t, d]) => h('li', {}, h('strong', { text: t }), h('span', { text: d }))))),
-    h('section', {}, h('h3', { text: 'Testing Lab' }),
-      h('ul', { class: 'lab' }, Object.entries(labs.testing_lab || {}).map(([k, v]) => {
-        const [cls, label] = LAB[v] || ['muted', v];
-        return h('li', {}, h('code', { text: k }), h('span', { class: cls, text: label }));
-      })),
-      h('p', { class: 'note', text: 'Suítes não executadas aparecem como tal. Testes com modelos reais dependem de credenciais e orçamento e ainda não foram rodados.' })),
     h('section', {}, h('h3', { text: 'Como ler o universo' }),
       h('ul', { class: 'caps' },
-        h('li', { text: `Cristais: ${nf(c.own_skills)} skills, 20 por departamento. Azuis foram usadas neste site; verdes são demonstradas aqui.` }),
+        h('li', { text: `Cristais: ${nf(c.own_skills)} skills, 20 por departamento, na cor do departamento.` }),
         h('li', { text: `Faróis: ${nf(c.agents)} agentes, planejador, executor e auditor de cada departamento.` }),
-        h('li', { text: `Anéis: ${nf(c.temporary_profiles)} perfis temporários, pesquisador e testador.` }),
+        h('li', { text: `Anéis: ${nf(c.temporary_profiles)} perfis especializados sob demanda, pesquisa e testes.` }),
+        h('li', { text: 'Emblema no alto de cada distrito: a identidade do departamento.' }),
         h('li', { text: 'Seis satélites em órbita do núcleo: as funções centrais.' }))),
-    h('p', { class: 'note' }, 'Fonte: ', h('a', { href: `${labs.source}/commit/${labs.commit}`, text: `AI-LABS ${labs.commit}` }), ` (${labs.date}). Qualidade média das skills na régua 7.0: ${String(labs.quality7?.mean ?? 'n/d').replace('.', ',')} de 100.`),
+    h('p', { class: 'note' }, 'Fonte: catálogo público do ', h('a', { href: labs.source, text: 'EloNext AI-LABS' }), '.'),
   );
   return () => {};
 }
@@ -92,7 +86,7 @@ function placeView() {
   universe.setInset((left + right) / 2 - innerWidth / 2);
 }
 
-function show(id, { fly = true } = {}) {
+function show(id, { fly = true, keepFocus = false } = {}) {
   if (!ids.includes(id)) return;
   teardown?.();
   current = id;
@@ -108,8 +102,11 @@ function show(id, { fly = true } = {}) {
   placeView();
   panel.querySelector('.panel-scroll').scrollTop = 0;
   const focusTitle = () => { if (!panel.contains(document.activeElement)) body.querySelector('.dep-title')?.focus({ preventScroll: true }); };
-  focusTitle();
-  requestAnimationFrame(focusTitle); // the dialog's own focusing steps can run after this call
+  // From the canvas arrows, focus stays on the canvas so the next arrow keeps navigating.
+  if (!keepFocus) {
+    focusTitle();
+    requestAnimationFrame(focusTitle); // the dialog's own focusing steps can run after this call
+  }
   document.querySelectorAll('.atlas-item').forEach((b) => (b.dataset.go === id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
   if (fly) universe?.flyTo(id);
   const hash = `#regiao/${id}`;
@@ -166,7 +163,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     const i = Math.max(0, ids.indexOf(current ?? 'core'));
     e.preventDefault();
-    show(ids[(i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length]);
+    show(ids[(i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length], { keepFocus: true });
     canvas.focus({ preventScroll: true });
     return;
   }
@@ -236,7 +233,7 @@ function trackLabel() {
 async function boot() {
   if (webgl) {
     try {
-      const { createUniverse } = await import('./scene.js');
+      const { createUniverse } = await import('./scenes/universe.js');
       const mobile = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
       const tier = ['high', 'medium'].includes(choice) ? choice : mobile || (navigator.hardwareConcurrency || 4) <= 4 ? 'medium' : 'high';
       universe = createUniverse({

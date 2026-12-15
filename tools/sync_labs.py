@@ -7,12 +7,11 @@ Reads a local checkout of elonext-tech/AI-LABS and writes two files:
   public/data/skills.json  skill titles and short descriptions for the in-browser router
 
 Only public catalog metadata is exported (names, titles, first sentence of each
-description, scores). Skill procedures, agent instructions and orchestration
+description). Quality scores, audit findings,
+test results, skill procedures, agent instructions and orchestration
 code are not copied.
 
-Usage: python3 tools/sync_labs.py /path/to/AI-LABS [--quality]
-
---quality also runs scripts/quality7.py (about 3 minutes) and stores its summary.
+Usage: python3 tools/sync_labs.py /path/to/AI-LABS
 """
 import json
 import re
@@ -36,15 +35,8 @@ def main():
     if len(args) != 1:
         sys.exit(__doc__)
     labs = Path(args[0]).resolve()
-    previous = ROOT / "src/data/labs.json"
-    quality = json.loads(previous.read_text()).get("quality7") if previous.exists() else None
-    if "--quality" in sys.argv:
-        out = subprocess.run([sys.executable, "scripts/quality7.py"], cwd=labs,
-                             capture_output=True, text=True, check=True).stdout
-        quality = json.loads(out.strip().splitlines()[-1])
     catalog = json.loads((labs / "catalog.json").read_text())
     depts = json.loads((labs / "orchestration/departments.json").read_text())
-    audit = json.loads((labs / "docs/skills/quality/audit.json").read_text())["skills"]
     commit = subprocess.run(["git", "-C", str(labs), "rev-parse", "--short", "HEAD"],
                             capture_output=True, text=True, check=True).stdout.strip()
     date = subprocess.run(["git", "-C", str(labs), "log", "-1", "--format=%cs"],
@@ -70,8 +62,6 @@ def main():
     counts = Counter(i["category"] for i in catalog)
     third_party = sum(1 for i in catalog if i["category"] == "skills" and i["author"] != "EloNext")
     status = Counter(i["status"] for i in catalog)
-    findings = sum(len(v.get("findings", [])) for v in audit.values())
-    fixed = sum(1 for v in audit.values() for f in v.get("findings", []) if f.get("fixed"))
     tests = sum(len(re.findall(r"^\s*def test_", p.read_text(), re.M)) for p in (labs / "tests").glob("test_*.py"))
 
     departments = []
@@ -88,11 +78,6 @@ def main():
             "profiles": sorted(d.get("profiles", {})),
         })
 
-    lab_file = labs / "docs/lab/results.json"
-    lab = {}
-    if lab_file.exists():
-        suites = json.loads(lab_file.read_text()).get("suites", {})
-        lab = {name: v.get("result") for name, v in suites.items()}
     profiles = sum(len(d.get("profiles", {})) for d in depts["departments"])
     data = {
         "source": "https://github.com/elonext-tech/AI-LABS",
@@ -109,12 +94,8 @@ def main():
             "catalog_items": len(catalog),
             "python_tests": tests,
             "temporary_profiles": profiles,
-            "audit_findings": findings,
-            "audit_findings_fixed": fixed,
         },
         "catalog_status": dict(status),
-        "quality7": quality,
-        "testing_lab": lab,
         "departments": departments,
     }
     unassigned = [n for n, s in own.items() if not s["dept"]]

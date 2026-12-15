@@ -3,11 +3,11 @@
  * Scroll drives one 3D scene (the EloNext mark in glass) through five chapters.
  * Without WebGL, or with reduced motion, the page stays a complete document.
  */
-import '../shared/concept.css';
+import '../concept.css';
 import './style.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { renderDepartment, regions, hasWebGL, prefersReducedMotion } from '../shared/department.js';
+import { renderDepartment, regions, hasWebGL, prefersReducedMotion } from '../../ui/department.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,7 +24,7 @@ let scene = null;
 
 async function boot() {
   if (!webgl) return;
-  const { createScene } = await import('./scene.js');
+  const { createScene } = await import('../../scenes/mark.js');
   const mobile = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const tier = ['high', 'medium'].includes(params.get('qualidade')) ? params.get('qualidade') : (mobile || (navigator.hardwareConcurrency || 4) <= 4 ? 'medium' : 'high');
   try {
