@@ -12,7 +12,7 @@ import { renderDepartment, regions, hasWebGL, prefersReducedMotion } from './ui/
 
 const params = new URLSearchParams(location.search);
 const reduced = prefersReducedMotion();
-const choice = params.get('modo') === 'leve' ? 'leve' : params.get('qualidade') || '';
+const choice = params.get('modo') === 'leve' ? 'leve' : (['high', 'medium'].includes(params.get('qualidade')) ? params.get('qualidade') : '');
 const webgl = choice !== 'leve' && hasWebGL();
 const root = document.documentElement;
 const list = regions();
@@ -86,7 +86,7 @@ function placeView() {
   universe.setInset((left + right) / 2 - innerWidth / 2);
 }
 
-function show(id, { fly = true } = {}) {
+function show(id, { fly = true, keepFocus = false } = {}) {
   if (!ids.includes(id)) return;
   teardown?.();
   current = id;
@@ -102,8 +102,11 @@ function show(id, { fly = true } = {}) {
   placeView();
   panel.querySelector('.panel-scroll').scrollTop = 0;
   const focusTitle = () => { if (!panel.contains(document.activeElement)) body.querySelector('.dep-title')?.focus({ preventScroll: true }); };
-  focusTitle();
-  requestAnimationFrame(focusTitle); // the dialog's own focusing steps can run after this call
+  // From the canvas arrows, focus stays on the canvas so the next arrow keeps navigating.
+  if (!keepFocus) {
+    focusTitle();
+    requestAnimationFrame(focusTitle); // the dialog's own focusing steps can run after this call
+  }
   document.querySelectorAll('.atlas-item').forEach((b) => (b.dataset.go === id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
   if (fly) universe?.flyTo(id);
   const hash = `#regiao/${id}`;
@@ -160,7 +163,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     const i = Math.max(0, ids.indexOf(current ?? 'core'));
     e.preventDefault();
-    show(ids[(i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length]);
+    show(ids[(i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length], { keepFocus: true });
     canvas.focus({ preventScroll: true });
     return;
   }

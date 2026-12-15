@@ -68,7 +68,7 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
   renderer.setClearColor(0x02040a, 1);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x02040a, 0.012);
+  scene.fog = new THREE.FogExp2(0x02040a, 0.016);
   const env = studioEnvironment(renderer);
   scene.environment = env;
 
@@ -135,7 +135,7 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
     sp.set([Math.sin(v) * Math.cos(u) * r, Math.cos(v) * r, Math.sin(v) * Math.sin(u) * r], i * 3);
   }
   starGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-  scene.add(new THREE.Points(starGeo, track(new THREE.PointsMaterial({ color: 0xcfdcff, size: 0.6, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.7 }))));
+  scene.add(new THREE.Points(starGeo, track(new THREE.PointsMaterial({ color: 0xcfdcff, size: 1.4, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.7 }))));
 
   // Core: glass shell, blue heart, six satellites (central functions).
   const coreGroup = new THREE.Group();
@@ -174,7 +174,8 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
     : { color: 0xcfdcff, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.7, clearcoat: 1, emissive: 0x16306e, emissiveIntensity: 0.5, envMapIntensity: 1.6 }));
   const emblems = [];
   const edgeGeo = track(new THREE.TorusGeometry(2.5, 0.03, 4, 6));
-  const linkMat = track(new THREE.LineBasicMaterial({ color: 0x5b8cff, transparent: true, opacity: 0.22 }));
+  const linkMat = track(new THREE.LineBasicMaterial({ color: 0x5b8cff, transparent: true, opacity: 0.1 }));
+  const linkPts = [];
   const platforms = [];
   const centers = [];
   const edges = [];
@@ -207,9 +208,12 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
     g.add(plat, mono, edge, emblem);
     scene.add(g);
     platforms.push(plat, mono, emblem);
-    const lg = track(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 3.2, 0), new THREE.Vector3(p.x, 0.2 + p.y, p.z)]));
-    scene.add(new THREE.Line(lg, linkMat));
+    linkPts.push(0, 3.2, 0, p.x, 0.2 + p.y, p.z);
   });
+  // All 20 links in one draw call.
+  const links = new THREE.BufferGeometry();
+  links.setAttribute('position', new THREE.Float32BufferAttribute(linkPts, 3));
+  scene.add(new THREE.LineSegments(track(links), linkMat));
 
   // Instanced counts.
   const skillTotal = departments.reduce((s, d) => s + d.skills.length, 0);
@@ -414,6 +418,7 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
     zoom(f) { controls.autoRotate = false; const v = camera.position.clone().sub(controls.target); const len = Math.min(controls.maxDistance, Math.max(controls.minDistance, v.length() * f)); camera.position.copy(controls.target).add(v.setLength(len)); },
     start() { if (!running) { running = true; last = performance.now(); renderer.setAnimationLoop(frame); } },
     stop() { running = false; renderer.setAnimationLoop(null); },
+    get running() { return running; },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, dpr: renderer.getPixelRatio(), tier, skills: skillTotal, agents: agentTotal, profiles: profTotal }),
     dispose() {
       api.stop();

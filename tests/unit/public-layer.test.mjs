@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 // Permanent rule: internal operations (test results, quality scores, audits,
 // diagnostics, correction plans, backlog, usage records) stay in the private
@@ -31,14 +32,18 @@ test('no internal records are tracked in the public repository', () => {
   for (const f of FORBIDDEN_FILES) assert.ok(!existsSync(join(root, f)), `${f} is internal: keep it in ELONEXT-INTERNAL`);
 });
 
-test('public sources, data and docs carry no internal markers', () => {
-  const files = ['src', 'public', 'docs', 'tools'].flatMap((d) => walk(join(root, d)))
-    .concat(['index.html', 'universo/index.html', 'privacidade/index.html', 'README.md'].map((f) => join(root, f)).filter(existsSync));
-  for (const f of files) {
-    // coverage.mjs only writes to the private repository.
-    if (f.endsWith('public-layer.test.mjs') || f.endsWith('tools/coverage.mjs')) continue;
-    const text = readFileSync(f, 'utf8');
-    for (const re of markersFor(f)) assert.doesNotMatch(text, re, `${relative(root, f)} contains an internal marker (${re})`);
+// Files allowed to name the removed internal fields: the changelog records the
+// removal, and this test and coverage.mjs (which only writes to the private
+// repository) must mention them to do their job.
+const ALLOW = new Set(['CHANGELOG.md', 'tests/unit/public-layer.test.mjs', 'tools/coverage.mjs']);
+
+test('every tracked text file carries no internal markers', () => {
+  const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const text = tracked.filter((f) => /\.(html|js|mjs|json|md|css|txt|xml|webmanifest|yml|yaml|py)$/.test(f) && !ALLOW.has(f));
+  assert.ok(text.length > 50, 'git ls-files returned too few files');
+  for (const f of text) {
+    const body = readFileSync(join(root, f), 'utf8');
+    for (const re of markersFor(f)) assert.doesNotMatch(body, re, `${f} contains an internal marker (${re})`);
   }
 });
 

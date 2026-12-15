@@ -16,7 +16,7 @@ export const REPO = 'https://github.com/elonext-tech/ELONEXT-WORLD';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const nf = (n, d = 0) => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pad = (n) => String(n).padStart(2, '0');
-const ROLE = { planner: 'Planejador', executor: 'Executor', auditor: 'Auditor' };
+const ROLE = { planner: 'Planejamento', executor: 'Execução', auditor: 'Revisão independente' };
 
 export function regions() {
   return REGIONS.map((r) => {
@@ -35,6 +35,7 @@ export function vars() {
     commands: nf(c.commands), plugins: nf(c.plugins), catalog_items: nf(c.catalog_items), python_tests: nf(c.python_tests),
     commit: labs.commit, commit_url: `${labs.source}/commit/${labs.commit}`, labs_date: labs.date, labs_url: labs.source,
     temporary_profiles: nf(c.temporary_profiles ?? 0),
+    central_functions: nf(c.central_functions ?? 6),
     version: pkg.version, site: SITE, repo: REPO, year: new Date().getFullYear(),
   };
 }
@@ -149,19 +150,19 @@ function atlas() {
 export function departmentPage(r, head) {
   const list = (xs) => xs.map((s) => `<li><code>${esc(s)}</code></li>`).join('');
   const all = regions();
-  const prev = all[(r.n + 18) % 20];
-  const next = all[r.n % 20];
+  const prev = all[(r.n - 2 + all.length) % all.length];
+  const next = all[r.n % all.length];
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
-${head({ title: `${r.name} · EloNext World`, description: `${r.place}. ${r.pitch}`, path: `departamentos/${r.id}/` })}
+${head({ title: `${r.name} · EloNext Tech`, description: `${r.place}. ${r.pitch}`, path: `departamentos/${r.id}/` })}
 </head>
 <body class="page" style="--h:${r.hue}">
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
-<header class="topbar"><a class="brand" href="../../"><img src="../../logo.svg" alt="" width="28" height="28"><span>EloNext <b>World</b></span></a>
-<nav aria-label="Navegação"><a href="../../#departamentos">Departamentos</a><a href="../../#regiao/${r.id}">Abrir no mundo 3D</a></nav></header>
+<header class="topbar"><a class="brand" href="../../"><img src="../../logo.svg" alt="" width="28" height="28"><span>EloNext</span></a>
+<nav aria-label="Navegação"><a href="../../#departamentos">Departamentos</a><a href="../../#regiao/${r.id}">Ver no universo 3D</a><a href="../../#contato">Fale com a EloNext</a></nav></header>
 <main id="conteudo" class="wrap doc">
-<p class="eyebrow">Região ${pad(r.n)} · ${esc(r.place)}</p>
+<p class="eyebrow">Departamento ${pad(r.n)} · ${esc(r.place)}</p>
 <h1>${esc(r.name)}</h1>
 <p class="lead">${esc(r.pitch)}</p>
 <h2>Capacidades</h2><ul>${r.capabilities.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
@@ -171,10 +172,10 @@ ${head({ title: `${r.name} · EloNext World`, description: `${r.place}. ${r.pitc
 <ul>${Object.entries(r.agents).map(([role, name]) => `<li>${ROLE[role] ?? role}: <code>${esc(name)}</code></li>`).join('')}</ul>
 <h2>Skills do AI-LABS (${r.skills.length})</h2>
 <ul class="cols">${list(r.skills)}</ul>
-<p class="note">Fonte: catálogo do <a href="${labs.source}">EloNext AI-LABS</a>, commit <a href="${labs.source}/commit/${labs.commit}">${labs.commit}</a>. Skills listadas por nome; o conteúdo delas fica no AI-LABS.${r.regulated ? ' Área regulada: decisões finais exigem profissional responsável.' : ''}</p>
+<p class="note">Fonte: catálogo do <a href="${labs.source}">EloNext AI-LABS</a>, commit <a href="${labs.source}/commit/${labs.commit}">${labs.commit}</a>. Skills listadas por nome; o conteúdo delas fica no AI-LABS.${r.regulated ? ' Área regulada: decisões finais exigem um profissional habilitado.' : ''}</p>
 <nav class="pager" aria-label="Outros departamentos"><a href="../${prev.id}/">← ${esc(prev.name)}</a><a href="../${next.id}/">${esc(next.name)} →</a></nav>
 </main>
-<footer class="footer wrap"><span>Desenvolvido por EloNext</span><a href="../../privacidade.html">Privacidade</a></footer>
+<footer class="footer wrap doc-foot"><span>© ${new Date().getFullYear()} EloNext Tech</span><a href="../../privacidade.html">Privacidade</a></footer>
 </body>
 </html>
 `;

@@ -18,30 +18,10 @@ if (!dir) {
   console.log('coverage: private records not found (set ELONEXT_INTERNAL); nothing to do');
   process.exit(0);
 }
-const record = JSON.parse(readFileSync(resolve(dir, 'cobertura/skills.json'), 'utf8')).regions;
+const priv = JSON.parse(readFileSync(resolve(dir, 'cobertura/skills.json'), 'utf8'));
+const record = priv.regions;
+const REASON = priv.reasons ?? {};
 
-const REASON = {
-  ai: 'Treino, ajuste fino, RAG e observabilidade de modelos não se aplicam a um site estático sem modelo de linguagem.',
-  software: 'Sistema distribuído, concorrência e migração de legado não existem neste projeto.',
-  frontend: 'Sem upload de arquivos para servidor, tempo real, i18n ou scripts de terceiros.',
-  backend: 'Não há servidor: a API é simulada no navegador.',
-  database: 'Não há banco de dados; a demonstração usa registros sintéticos em memória.',
-  design: 'Sem pesquisa com usuários reais nesta versão (entrevistas e testes de usabilidade pendentes).',
-  graphics: 'Sem modelos glTF, esqueletos, Lottie, SVG animado ou WebXR nesta versão.',
-  mobile: 'Sem app nativo, loja, notificações ou compras.',
-  security: 'Sem autenticação, uploads ao servidor, SSRF ou resposta a incidentes neste site.',
-  cloud: 'Hospedagem estática gratuita: sem contêineres, Kubernetes, IAM ou balanceadores.',
-  communication: 'Sem chamadas, streaming, gravação ou telefonia.',
-  games: 'Sem motor de jogo, multiplayer, economia ou classificação etária.',
-  automation: 'Sem filas, agendamentos, OCR ou integrações SaaS.',
-  quality: 'Sem API real para contrato, sem carga de servidor e sem testes de mutação nesta versão.',
-  delivery: 'Sem time, sprints ou OKRs gerenciados por este repositório.',
-  education: 'Sem curso, LMS, credenciais ou dados de estudantes.',
-  marketing: 'Sem campanhas pagas, e-mail, influenciadores ou analytics (o site não rastreia visitantes).',
-  business: 'Sem operação empresarial real: contratos, RH, estoque e compras não se aplicam.',
-  data: 'Sem pesquisa de mercado, amostragem ou modelos preditivos com dados reais.',
-  finance: 'Sem contabilidade, notas fiscais ou tributos; os cálculos são educativos.',
-};
 
 const all = regions().map((r) => ({ ...r, used: record[r.id]?.used ?? [], shown: record[r.id]?.shown ?? [] }));
 for (const r of all) {
@@ -80,7 +60,7 @@ for (const r of all) {
     `- Usadas (${used.length}): ${used.map((s) => `\`${s}\``).join(', ') || '—'}`,
     `- Demonstradas (${shown.length}): ${shown.map((s) => `\`${s}\``).join(', ') || '—'}`,
     `- Não se aplicam (${na.length}): ${na.map((s) => `\`${s}\``).join(', ') || '—'}`,
-    `- Motivo: ${REASON[r.id]}`, '');
+    `- Motivo: ${REASON[r.id] ?? '—'}`, '');
 }
 writeFileSync(resolve(dir, 'cobertura/matriz-cobertura.md'), out.join('\n'));
 console.log(`coverage: ${cov.used} used, ${cov.shown} shown, ${cov.na} not applicable`);

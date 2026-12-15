@@ -8,7 +8,7 @@ export const REGIONS = [
     id: 'ai', place: 'Centro de inteligência e orquestração', hue: 212, shape: 'icosa',
     pitch: 'Roteamento de tarefas entre departamentos, avaliação de modelos e orquestração com aprovação humana.',
     capabilities: ['Seleção de skills por busca BM25 e roteamento por departamento', 'Orquestração entre provedores com revisão cruzada', 'Avaliação, custo e observabilidade de LLMs'],
-    demo: { title: 'Roteador de skills', text: 'Descreva uma tarefa. O roteador procura nas 400 skills do AI-LABS, no seu navegador, e indica departamentos e skills.' },
+    demo: { title: 'Roteador de skills', text: 'Descreva uma tarefa. O roteador procura no catálogo de skills do AI-LABS, no seu navegador, e indica departamentos e skills.' },
   },
   {
     id: 'software', place: 'Laboratório de desenvolvimento', hue: 222, shape: 'box',

@@ -412,7 +412,7 @@ async function suite(browserName) {
     await step('panel closed after Escape', () => !document.querySelector('#panel').open);
     await step('focus back on the core atlas item', () => document.activeElement?.dataset.go === 'core');
     await page.keyboard.press('ArrowDown');
-    assert(await page.evaluate(() => document.activeElement?.dataset.go === 'ai'), 'arrow down should move to the next destination');
+    await step('arrow down moves to the next destination', () => document.activeElement?.dataset.go === 'ai');
     await page.keyboard.press('Enter');
     await step('AI department in the panel', () => document.querySelector('#panel .dep-title')?.textContent.includes('Inteligência'));
     assert(await page.evaluate(() => location.hash === '#regiao/ai'), 'hash should name the department');

@@ -18,6 +18,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 - Teste da camada pública (`tests/unit/public-layer.test.mjs`): impede que registros internos voltem ao repositório ou ao build.
 - O workflow de publicação espera o build legado do Pages terminar antes de publicar `dist/`.
 - Testes ponta a ponta para a nova página: soluções, projetos, atlas, universo em tela cheia, sete larguras de 320 a 1920 px e as prévias.
+- Teclado no universo: Enter abre o departamento focado, as setas continuam navegando no universo em tela cheia, e uma região viva anuncia o destino.
+
+### Corrigido
+- Texto do universo em tela cheia sobre a cena 3D: agora tem fundo próprio e contraste legível.
+- Menu móvel: o foco vai para o primeiro link e o conteúdo atrás fica inerte.
+- Página 404 e páginas de departamento com a mesma identidade da página inicial.
+- Workflows com permissões por job e sem credenciais persistidas no checkout.
 
 ## [1.1.0] - 2026-12-15
 

@@ -26,7 +26,7 @@ const clamp01 = (t) => Math.min(1, Math.max(0, t));
 const mix = (a, b, t) => a + (b - a) * t;
 
 export function createScene({ canvas, count = 20, tier = 'high', reducedMotion = false }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: tier === 'high', powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   let dprCap = tier === 'high' ? 1.75 : 1.25;
   renderer.setPixelRatio(Math.min(devicePixelRatio, dprCap));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -52,7 +52,7 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
   const glass = new THREE.MeshPhysicalMaterial(high
     ? { color: 0xf4f8ff, roughness: 0.04, transmission: 1, thickness: 0.9, ior: 1.6, dispersion: 3, iridescence: 0.35, iridescenceIOR: 1.3,
       clearcoat: 1, clearcoatRoughness: 0.03, attenuationColor: new THREE.Color(0xbcd2ff), attenuationDistance: 1.8, envMapIntensity: 1.6 }
-    : { color: 0x1a2440, roughness: 0.06, metalness: 0.2, transparent: true, opacity: 0.82, clearcoat: 1, emissive: 0x0b1838, emissiveIntensity: 0.5, envMapIntensity: 1.8 });
+    : { color: 0xdfe8ff, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.42, clearcoat: 1, clearcoatRoughness: 0.04, specularIntensity: 1, envMapIntensity: 2.4, side: THREE.DoubleSide, depthWrite: false });
   const blue = new THREE.MeshPhysicalMaterial({
     color: 0x3265d9, metalness: 0.1, roughness: 0.1, transmission: high ? 0.55 : 0, thickness: 0.8, ior: 1.5,
     clearcoat: 1, emissive: 0x1d46b8, emissiveIntensity: high ? 0.25 : 0.45, envMapIntensity: 1.1,
@@ -88,10 +88,10 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
         float pool = exp(-dot(p, p) * 9.0);
         float top = exp(-pow((vUv.y - 0.95) * 5.0, 2.0)) * 0.08;
         // Two soft studio strips behind the mark: the glass refracts them into crisp highlights.
-        float s1 = exp(-pow((vUv.x - 0.565 - uShift - (vUv.y - 0.5) * 0.18) * 38.0, 2.0)) * smoothstep(0.15, 0.55, vUv.y) * smoothstep(0.95, 0.6, vUv.y);
-        float s2 = exp(-pow((vUv.x - 0.615 - uShift - (vUv.y - 0.5) * 0.18) * 60.0, 2.0)) * smoothstep(0.2, 0.6, vUv.y) * smoothstep(0.9, 0.62, vUv.y);
+        float s1 = exp(-pow((vUv.x - 0.585 - uShift - (vUv.y - 0.5) * 0.18) * 38.0, 2.0)) * smoothstep(0.15, 0.55, vUv.y) * smoothstep(0.95, 0.6, vUv.y);
+        float s2 = exp(-pow((vUv.x - 0.628 - uShift - (vUv.y - 0.5) * 0.18) * 60.0, 2.0)) * smoothstep(0.2, 0.6, vUv.y) * smoothstep(0.9, 0.62, vUv.y);
         vec3 c = vec3(0.0006, 0.0009, 0.0024) + vec3(0.006, 0.018, 0.09) * pool + vec3(0.03, 0.035, 0.05) * top
-          + vec3(0.12, 0.18, 0.42) * s1 + vec3(0.55, 0.6, 0.7) * s2;
+          + vec3(0.08, 0.12, 0.3) * s1 + vec3(0.32, 0.36, 0.45) * s2;
         gl_FragColor = vec4(c, 1.0);
       }`,
   });
@@ -125,10 +125,13 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
     width = canvas.clientWidth; height = canvas.clientHeight;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    const wasCompact = compact;
     compact = width < 760;
-    shardMat.opacity = compact ? 0.55 : 1;
-    shardMat.transparent = compact;
-    shardMat.needsUpdate = true;
+    if (compact !== wasCompact) {
+      shardMat.opacity = compact ? 0.55 : 1;
+      shardMat.transparent = compact;
+      shardMat.needsUpdate = true; // recompiles the shader: only when the layout class changes
+    }
     camera.fov = compact ? 44 : 32;
     camera.updateProjectionMatrix();
   };
@@ -147,8 +150,8 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
     // Mark: rotates gently, opens in "lab", returns in "contact".
     const open = chapter === 'hero' ? 0 : chapter === 'lab' ? ease(clamp01(p * 1.6)) : chapter === 'contact' ? 1 - ease(clamp01(p * 2.5)) : 1;
     const fade = chapter === 'hero' || chapter === 'contact' ? 1 : chapter === 'lab' ? 1 - ease(clamp01((p - 0.35) * 2)) : 0;
-    const markX = compact ? 0 : chapter === 'hero' || chapter === 'lab' ? 2.2 : 0;
-    const markY = chapter === 'contact' ? (compact ? 2.6 : 2.2) : compact ? 2.05 : 0;
+    const markX = compact ? 0 : chapter === 'hero' || chapter === 'lab' ? 2.3 : 0;
+    const markY = chapter === 'contact' ? (compact ? 2.6 : 2.2) : compact ? 2.3 : 0;
     mark.position.x = mix(mark.position.x, markX, reducedMotion ? 1 : 0.08);
     mark.position.y = mix(mark.position.y, markY, reducedMotion ? 1 : 0.08);
     mark.rotation.y = -0.42 + Math.sin(idle * 2) * 0.2 + state.pointerX * 0.15 * motion;
@@ -157,7 +160,7 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
       b.position.z = (i - 1) * open * 1.4;
       b.position.x = (i - 1) * open * -0.6;
     });
-    mark.scale.setScalar(Math.max(0.0001, fade) * (chapter === 'contact' ? 0.42 : compact ? 0.46 : 0.8));
+    mark.scale.setScalar(Math.max(0.0001, fade) * (chapter === 'contact' ? 0.42 : compact ? 0.42 : 0.6));
     mark.visible = fade > 0.01;
 
     // Shards: a ring on the side opposite the text, absent behind the portfolio.

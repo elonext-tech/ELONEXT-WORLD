@@ -2,7 +2,7 @@
 export const SOLUTIONS = [
   {
     id: 'produtos', title: 'Produtos digitais',
-    text: 'Sites, PWAs e aplicativos rápidos, acessíveis e prontos para crescer, do protótipo à publicação.',
+    text: 'Sites, PWAs e aplicativos rápidos e acessíveis, que continuam rápidos quando o produto cresce.',
     departments: ['design', 'frontend', 'backend', 'database', 'mobile'],
   },
   {
@@ -12,7 +12,7 @@ export const SOLUTIONS = [
   },
   {
     id: 'ia', title: 'Inteligência artificial aplicada',
-    text: 'Busca, roteamento e automações com revisão humana nos pontos que importam, sem enviar dados sem necessidade.',
+    text: 'Busca, roteamento e automações com aprovação humana nas decisões que não podem ser desfeitas e sem enviar dados sem necessidade.',
     departments: ['ai', 'automation', 'data'],
   },
   {
@@ -22,7 +22,7 @@ export const SOLUTIONS = [
   },
   {
     id: 'negocio', title: 'Gestão e crescimento',
-    text: 'Ferramentas de finanças, administração, educação e marketing para operar melhor e decidir com números.',
+    text: 'Ferramentas de finanças, administração, educação e marketing para acompanhar caixa, clientes, cursos e campanhas com dados.',
     departments: ['finance', 'business', 'education', 'marketing'],
   },
 ];
@@ -31,7 +31,7 @@ export const SOLUTIONS = [
 export const PROCESS = [
   ['Diagnóstico', 'Entendemos o objetivo, o público, o que já existe e o que precisa ser provado.'],
   ['Projeto', 'Definimos escopo, arquitetura, critérios de aceite e o plano de reversão antes do código.'],
-  ['Construção', 'A equipe do departamento executa com as skills e os padrões da biblioteca EloNext.'],
-  ['Revisão independente', 'Quem revisa não é quem fez: segurança, acessibilidade e desempenho são conferidos à parte.'],
-  ['Publicação', 'Entrega por pipeline, com testes em navegadores reais e acompanhamento depois do lançamento.'],
+  ['Construção', 'Os agentes do departamento executam com as skills e os padrões da biblioteca EloNext.'],
+  ['Revisão independente', 'Segurança, acessibilidade e desempenho são conferidos por um revisor separado de quem construiu.'],
+  ['Publicação', 'Entrega por pipeline, com testes automatizados em navegadores reais e plano para voltar atrás se algo falhar.'],
 ];

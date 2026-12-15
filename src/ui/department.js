@@ -12,7 +12,7 @@ const ROLE = { planner: 'Planejamento', executor: 'Execução', auditor: 'Revis�
 export const STATUS = {
   catalog: { label: 'Disponível no catálogo', cls: 'st-catalog', text: 'Skills e agentes documentados no EloNext AI-LABS.' },
   simulation: { label: 'Simulação com dados sintéticos', cls: 'st-sim', text: 'A demonstração usa dados gerados no navegador, não um serviço em produção.' },
-  validated: { label: 'Validado em teste automatizado', cls: 'st-real', text: 'O resultado desta demonstração é conferido por testes automatizados em Chromium, Firefox e WebKit.' },
+  validated: { label: 'Resultado reproduzível', cls: 'st-real', text: 'Com os mesmos dados de entrada, a demonstração produz sempre o mesmo resultado.' },
 };
 
 /** Demos whose results tests/e2e/run.mjs asserts ("demos produce correct results"). */
@@ -41,15 +41,15 @@ export function renderDepartment(root, id, { webgl = true, base = './', titleId 
   let alive = true;
   const demoBox = h('div', { class: 'demo', 'aria-busy': 'true' }, h('p', { class: 'muted', text: 'Carregando a demonstração…' }));
   root.replaceChildren(
-    h('p', { class: 'kicker', text: `${String(r.order).padStart(2, '0')} · ${r.place}` }),
+    h('p', { class: 'kicker', text: r.place }),
     h('h2', { class: 'dep-title', id: titleId, tabindex: '-1', text: r.name }),
     h('p', { class: 'dep-pitch', text: r.pitch }),
-    h('ul', { class: 'statuses' }, statusesOf(id).map((k) => h('li', {}, h('span', { class: `status ${STATUS[k].cls}`, text: STATUS[k].label }), h('span', { class: 'status-text', text: STATUS[k].text })))),
+    h('ul', { class: 'statuses' }, statusesOf(id).map((k) => h('li', { title: STATUS[k].text }, h('span', { class: `status ${STATUS[k].cls}`, text: STATUS[k].label }), k === 'simulation' ? h('span', { class: 'status-text', text: STATUS[k].text }) : null))),
     h('section', { class: 'dep-demo', 'aria-labelledby': `demo-${id}` },
       h('h3', { id: `demo-${id}`, text: r.demo.title }), h('p', { class: 'muted', text: r.demo.text }), demoBox),
     h('div', { class: 'dep-cols' },
       h('section', {}, h('h3', { text: 'O que fazemos' }), h('ul', { class: 'caps' }, r.capabilities.map((c) => h('li', { text: c })))),
-      h('section', {}, h('h3', { text: 'Como a equipe trabalha' }),
+      h('section', {}, h('h3', { text: 'Agentes do departamento' }),
         h('ul', { class: 'team' }, Object.entries(r.agents).map(([role, name]) => h('li', {}, h('span', { text: ROLE[role] ?? role }), h('code', { text: name })))))),
     h('details', { class: 'dep-skills' },
       h('summary', { text: `${r.skills.length} skills do departamento` }),

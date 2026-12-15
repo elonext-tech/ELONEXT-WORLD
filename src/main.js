@@ -45,6 +45,9 @@ const setMenu = (open) => {
   menu.setAttribute('aria-expanded', String(open));
   menu.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
   nav.classList.toggle('open', open);
+  // While the menu covers the page, keep focus inside it.
+  $('main').inert = open;
+  if (open) nav.querySelector('a')?.focus();
 };
 menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
 nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
@@ -155,7 +158,8 @@ const uni = {
     const pos = s.hovered && s.screenOf(s.hovered);
     const next = pos ? `translate(${Math.round(pos.x)}px, ${Math.round(pos.y)}px) translate(-50%, -100%)` : '';
     if (next !== uni.last) { uni.last = next; label.hidden = !next; if (next) label.style.transform = next; }
-    requestAnimationFrame(uni.trackLabel);
+    // Follow the scene's frames only while it renders; poll slowly otherwise.
+    if (s.running) requestAnimationFrame(uni.trackLabel); else setTimeout(uni.trackLabel, 300);
   },
   dispose() {
     this.io?.disconnect(); this.io = null;
@@ -186,8 +190,14 @@ $('#universe-canvas').addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     e.preventDefault();
     const i = Math.max(0, ids.indexOf(s.focus ?? 'core'));
-    s.flyTo(ids[(i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length]);
-  } else if (e.key === 'Enter' && s.focus && s.focus !== 'core') openRegion(s.focus);
+    const id = ids[(i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length];
+    s.flyTo(id);
+    $('#universe-live').textContent = id === 'core' ? 'Núcleo AI-LABS' : `${region(id).name}. Enter abre a demonstração.`;
+  } else if (e.key === 'Enter' && s.focus && s.focus !== 'core') {
+    // Without preventDefault the same Enter would activate the dialog's close button.
+    e.preventDefault();
+    openRegion(s.focus);
+  }
   else if (e.key === 'Escape') s.flyTo(null);
 });
 
