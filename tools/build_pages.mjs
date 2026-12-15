@@ -42,7 +42,8 @@ ${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url
 writeFileSync(new URL('version.json', dist), JSON.stringify({ version: pkg.version, labs_commit: labs.commit, built: today }) + '\n');
 // Service worker cache name follows the build so old caches are dropped on deploy.
 const sw = new URL('sw.js', dist);
-const assets = readdirSync(new URL('assets/', dist)).filter((f) => /\.(js|css|woff2)$/.test(f) && !/world|three|demo/i.test(f));
+// Precache only what the home page needs; 3D and demo chunks are cached when first used.
+const assets = readdirSync(new URL('assets/', dist)).filter((f) => /^(main|preload-helper)-[\w-]+\.(js|css)$/.test(f));
 writeFileSync(sw, readFileSync(sw, 'utf8')
   .replace('__VERSION__', `${pkg.version}-${labs.commit}-${Date.now().toString(36)}`)
   .replace('/*__PRECACHE__*/', assets.map((a) => `'./assets/${a}'`).join(', ')));

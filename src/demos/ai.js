@@ -24,7 +24,7 @@ export async function mount(root) {
       const region = REGIONS.find((x) => x.id === d.dept);
       return h('li', {},
         h('a', { href: `#regiao/${d.dept}`, text: `${names[d.dept]}` }),
-        h('span', { class: 'muted', text: ` · ${region?.place ?? ''} · pontuação ${fmt(d.score, 1)}` }),
+        h('span', { class: 'muted', text: ` · pontuação ${fmt(d.score, 1)}` }),
         h('ul', {}, d.skills.map((s) => h('li', {}, h('code', { text: s.doc.name }), ` ${s.doc.title}`))));
     }) : [h('li', { text: 'Nenhuma skill encontrada. Tente outras palavras.' })]));
     status.textContent = `Roteado em ${fmt(ms, 2)} ms, no seu navegador.`;

@@ -2,7 +2,7 @@
 
 # EloNext World
 
-Universo digital interativo da EloNext Tech. Cada uma das 20 regiões representa um departamento do [EloNext AI-LABS](https://github.com/elonext-tech/AI-LABS) e traz uma demonstração que funciona no navegador.
+Site institucional da EloNext Tech: apresentação da empresa, soluções, as 20 áreas de atuação (os departamentos do [EloNext AI-LABS](https://github.com/elonext-tech/AI-LABS)), projetos e contato. As demonstrações técnicas ficam numa área separada, em `/demonstracoes/`.
 
 - **Site:** https://elonext-tech.github.io/ELONEXT-WORLD/ (depois que o GitHub Pages for ativado, veja [Publicação](#publicação))
 - **Dados:** catálogo do AI-LABS no commit registrado em `src/data/labs.json`
@@ -12,11 +12,10 @@ Universo digital interativo da EloNext Tech. Cada uma das 20 regiões representa
 
 | Parte | Descrição |
 |---|---|
-| Página inicial | Apresentação da EloNext com o logotipo em vidro 3D, linhas de solução, universo navegável, processo de trabalho, projetos com objetivo, solução, tecnologia e resultado, diferenciais, departamentos e contato |
-| Universo 3D | Three.js com o núcleo do AI-LABS e 20 departamentos, cada um com emblema próprio, cristais das skills, faróis dos agentes e anéis dos perfis sob demanda; iluminação de estúdio gerada no navegador; versão em tela cheia em `/universo/` |
-| 20 demonstrações | Roteador BM25 das 400 skills, grafo de módulos, lista virtual de 100 mil linhas, API simulada com limite de taxa, índice contra varredura, contraste WCAG, material PBR, diagnóstico do aparelho, laboratório XSS isolado, autoescala, Web Audio, jogo com passo fixo, fluxo com aprovação humana, testes ao vivo, Kanban com Monte Carlo, quiz de Leitner, UTM e Open Graph, NPS, análise de CSV, VPL/TIR e Price contra SAC |
-| Páginas estáticas | 20 páginas de departamento, privacidade e 404, legíveis sem JavaScript |
-| Modo leve | Sem WebGL ou por escolha: o mesmo conteúdo e as mesmas demonstrações, sem a cena 3D |
+| Página inicial | Início, Sobre a EloNext, Soluções, Áreas de atuação, Projetos e Contato. Um único elemento 3D: o logotipo em vidro, que aparece primeiro como imagem e só carrega a cena Three.js depois da primeira interação, em aparelhos com WebGL e sem preferência por movimento reduzido |
+| Áreas de atuação | 20 páginas estáticas, uma por área, legíveis sem JavaScript |
+| Demonstrações técnicas | `/demonstracoes/`: roteador BM25 das skills, grafo de módulos, lista virtual de 100 mil linhas, API simulada com limite de taxa, índice contra varredura, contraste WCAG, material PBR, diagnóstico do aparelho, laboratório XSS isolado, autoescala, Web Audio, jogo com passo fixo, fluxo com aprovação humana, testes ao vivo, Kanban com Monte Carlo, quiz de Leitner, UTM e Open Graph, NPS, análise de CSV, VPL/TIR e Price contra SAC |
+| Endereços antigos | `/universo/`, `/conceito-a/`, `/conceito-b/` e `#regiao/<id>` redirecionam para as páginas atuais |
 
 Dados sintéticos são identificados na interface. Nenhuma simulação é apresentada como serviço em produção.
 
@@ -62,6 +61,6 @@ O CI (`ci.yml`) roda auditoria de dependências, testes unitários, build e a su
 
 ## English
 
-EloNext World is the showcase of EloNext Tech: a cinematic home page with a 3D glass mark, solutions, projects and an embedded Three.js universe with one district per EloNext AI-LABS department, each with a working in-browser demo, figures read from the public AI-LABS catalog, a light mode without WebGL, and static department pages for search engines. Build with `npm ci && npm run build`; test with `npm test` and `npm run test:e2e`. Deployment to GitHub Pages runs from `.github/workflows/pages.yml` once the repository is public and Pages uses the GitHub Actions source. The interface is in Brazilian Portuguese.
+EloNext World is the institutional site of EloNext Tech: a minimal home page (about, solutions, the 20 areas, projects, contact) whose only 3D element is the glass logo, loaded after the first interaction over a still poster; static pages for each area; and a separate technical area with one in-browser demo per EloNext AI-LABS department. Figures come from the public AI-LABS catalog. Build with `npm ci && npm run build`; test with `npm test` and `npm run test:e2e`. Deployment to GitHub Pages runs from `.github/workflows/pages.yml` once the repository is public and Pages uses the GitHub Actions source. The interface is in Brazilian Portuguese.
 
 Desenvolvido por EloNext.
