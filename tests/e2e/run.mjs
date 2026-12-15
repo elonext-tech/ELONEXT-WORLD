@@ -399,6 +399,7 @@ async function suite(browserName) {
     await step('focus inside the AI panel', inPanel);
     await page.keyboard.press('Escape');
     await step('panel closed after the second Escape', () => !document.querySelector('#panel').open);
+    await step('focus back on the AI atlas item', () => document.activeElement?.dataset.go === 'ai');
     await page.locator('#find').fill('pbr-materials');
     const visible = await page.locator('#atlas-list li:not([hidden])').count();
     assert(visible === 1, `search should leave 1 destination, got ${visible}`);
