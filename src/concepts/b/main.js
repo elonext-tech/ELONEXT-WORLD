@@ -124,6 +124,7 @@ function open(id) {
   body.querySelector('.dep-title')?.focus();
 }
 panel.addEventListener('close', () => {
+  if (panel.open) return; // reopened before the queued close event ran
   teardown?.(); teardown = null; body.replaceChildren();
   if (!document.hidden) scene?.start();
   opener?.focus?.();

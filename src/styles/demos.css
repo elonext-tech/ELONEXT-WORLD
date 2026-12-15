@@ -1,4 +1,8 @@
 /* Styles for the 20 demos, shared by the main site and both concepts. */
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.chip { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.04); font-size: 0.86rem; font-weight: 600; transition: background 0.2s, border-color 0.2s; }
+.chip:hover, .chip[aria-pressed='true'] { background: rgba(91, 140, 255, 0.18); border-color: rgba(91, 140, 255, 0.6); }
 .muted { color: var(--muted); }
 .note { color: var(--muted); font-size: 0.88rem; }
 .synthetic { font-size: 0.8rem; color: var(--warn); display: flex; gap: 8px; align-items: center; }

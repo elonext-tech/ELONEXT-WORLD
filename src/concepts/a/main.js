@@ -107,7 +107,9 @@ function show(id, { fly = true } = {}) {
   }
   placeView();
   panel.querySelector('.panel-scroll').scrollTop = 0;
-  body.querySelector('.dep-title')?.focus({ preventScroll: true });
+  const focusTitle = () => { if (!panel.contains(document.activeElement)) body.querySelector('.dep-title')?.focus({ preventScroll: true }); };
+  focusTitle();
+  requestAnimationFrame(focusTitle); // the dialog's own focusing steps can run after this call
   document.querySelectorAll('.atlas-item').forEach((b) => (b.dataset.go === id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
   if (fly) universe?.flyTo(id);
   const hash = `#regiao/${id}`;
@@ -118,6 +120,8 @@ function overview() {
   else universe?.flyTo(null);
 }
 panel.addEventListener('close', () => {
+  // The close event is queued: if a destination was opened again meanwhile, keep it.
+  if (panel.open) return;
   root.classList.remove('panel-open');
   teardown?.(); teardown = null; body.replaceChildren();
   const back = opener?.isConnected && opener !== document.body ? opener : document.querySelector(`.atlas-item[data-go="${current}"]`);

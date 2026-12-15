@@ -380,27 +380,30 @@ async function suite(browserName) {
 
   await test('concept A: atlas, search, keyboard and core panel', async () => {
     const page = await newPage(browser);
+    const step = (label, fn, timeout = 10000) => page.waitForFunction(fn, null, { timeout }).catch(() => { throw new Error(`timed out waiting for: ${label}`); });
+    const inPanel = () => document.querySelector('#panel').contains(document.activeElement);
     await page.goto(SITE + CONCEPTS.a + '?modo=leve');
     await page.locator('.atlas-item[data-go="core"]').click();
-    await page.waitForSelector('#panel[open]');
+    await step('core panel open with focus inside', inPanel);
     assert(/Seis funções centrais/.test(await page.locator('#panel').innerText()), 'core panel content');
     assert(/400/.test(await page.locator('.core-figures').innerText()), 'core figures');
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !document.querySelector('#panel').open);
-    assert(await page.evaluate(() => document.activeElement?.dataset.go === 'core'), 'focus should return to the atlas item');
+    await step('panel closed after Escape', () => !document.querySelector('#panel').open);
+    await step('focus back on the core atlas item', () => document.activeElement?.dataset.go === 'core');
     await page.keyboard.press('ArrowDown');
     assert(await page.evaluate(() => document.activeElement?.dataset.go === 'ai'), 'arrow down should move to the next destination');
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => document.querySelector('#panel .dep-title')?.textContent.includes('Inteligência'));
+    await step('AI department in the panel', () => document.querySelector('#panel .dep-title')?.textContent.includes('Inteligência'));
     assert(await page.evaluate(() => location.hash === '#regiao/ai'), 'hash should name the department');
-    await page.waitForFunction(() => !document.querySelector('#panel .demo')?.hasAttribute('aria-busy'), null, { timeout: 15000 });
+    await step('AI demo mounted', () => { const d = document.querySelector('#panel .demo'); return d && !d.hasAttribute('aria-busy'); }, 15000);
+    await step('focus inside the AI panel', inPanel);
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !document.querySelector('#panel').open);
+    await step('panel closed after the second Escape', () => !document.querySelector('#panel').open);
     await page.locator('#find').fill('pbr-materials');
     const visible = await page.locator('#atlas-list li:not([hidden])').count();
     assert(visible === 1, `search should leave 1 destination, got ${visible}`);
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => document.querySelector('#panel .dep-title')?.textContent.includes('Gráficos'));
+    await step('graphics department from the search', () => document.querySelector('#panel .dep-title')?.textContent.includes('Gráficos'));
     assert(!page.errors.length, page.errors.join('\n'));
     await page.context().close();
   });
@@ -412,7 +415,7 @@ async function suite(browserName) {
     await btn.scrollIntoViewIfNeeded();
     await btn.click();
     await page.waitForSelector('#panel[open]');
-    await page.waitForFunction(() => !document.querySelector('#panel .demo')?.hasAttribute('aria-busy'), null, { timeout: 15000 });
+    await page.waitForFunction(() => { const d = document.querySelector('#panel .demo'); return d && !d.hasAttribute('aria-busy'); }, null, { timeout: 15000 });
     assert((await page.locator('#panel .skillgrid li').count()) === 20, 'department should list 20 skills');
     assert((await page.locator('#panel .status').count()) === 3, 'three status badges');
     await page.keyboard.press('Escape');
@@ -446,7 +449,7 @@ async function suite(browserName) {
       await page.goto(SITE + path + '?modo=leve#regiao/ai');
       if (key === 'b') await page.locator('.chapter [data-open="ai"]').click();
       await page.waitForSelector('#panel[open]');
-      await page.waitForFunction(() => !document.querySelector('#panel .demo')?.hasAttribute('aria-busy'), null, { timeout: 15000 });
+      await page.waitForFunction(() => { const d = document.querySelector('#panel .demo'); return d && !d.hasAttribute('aria-busy'); }, null, { timeout: 15000 });
       await axe(page, `concept-${key}-panel`);
     }
     await page.context().close();
