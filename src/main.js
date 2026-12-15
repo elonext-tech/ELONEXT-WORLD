@@ -1,42 +1,33 @@
 import './styles/main.css';
 import { REGIONS } from './data/regions.js';
-import labs from './data/labs.json';
-import { h } from './ui/dom.js';
+import { renderDepartment, region, hasWebGL, prefersReducedMotion } from './ui/department.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const root = document.documentElement;
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = prefersReducedMotion();
 const safe = (area) => ({
   get: (k) => { try { return window[area].getItem(k); } catch { return null; } },
   set: (k, v) => { try { window[area].setItem(k, v); } catch { /* storage blocked */ } },
 });
 const store = safe('localStorage');
-const session = safe('sessionStorage');
-
-/* ---------- Rendering tier ---------- */
-function hasWebGL() {
-  try {
-    const c = document.createElement('canvas');
-    const gl = c.getContext('webgl2') || c.getContext('webgl');
-    const ok = !!gl;
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return ok;
-  } catch { return false; }
-}
-const webgl = hasWebGL();
 const params = new URLSearchParams(location.search);
+const idle = window.requestIdleCallback || ((f) => setTimeout(f, 600));
+
+/* ---------- Rendering mode ---------- */
+const webgl = hasWebGL();
 const weak = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || navigator.connection?.saveData;
 let lite = !webgl || params.get('modo') === 'leve' || store.get('enw.mode') === 'leve' || (store.get('enw.mode') == null && weak);
 if (params.get('modo') === '3d' && webgl) lite = false;
-const tier = matchMedia('(pointer: coarse)').matches || reducedMotion ? 'medium' : 'high';
+const coarse = matchMedia('(pointer: coarse)').matches;
+const tier = ['high', 'medium'].includes(params.get('qualidade')) ? params.get('qualidade') : coarse || reducedMotion || (navigator.hardwareConcurrency || 4) <= 4 ? 'medium' : 'high';
 root.dataset.mode = lite ? 'lite' : '3d';
 
 const modeBtn = $('#mode');
 const syncModeBtn = () => {
   modeBtn.setAttribute('aria-pressed', String(lite));
   modeBtn.disabled = !webgl;
-  modeBtn.title = webgl ? 'Desliga o 3D e as animações; o conteúdo continua igual' : 'WebGL indisponível neste aparelho: modo leve fixo';
+  modeBtn.title = webgl ? 'Desliga o 3D e as animações. O conteúdo continua o mesmo.' : 'Este aparelho não oferece WebGL: o modo leve fica ligado.';
 };
 syncModeBtn();
 modeBtn.addEventListener('click', () => {
@@ -44,214 +35,212 @@ modeBtn.addEventListener('click', () => {
   store.set('enw.mode', lite ? 'leve' : '3d');
   root.dataset.mode = lite ? 'lite' : '3d';
   syncModeBtn();
-  if (lite) { world?.dispose(); world = null; window.__world = null; root.classList.remove('world-ready'); } else bootWorld();
+  if (lite) { hero.dispose(); uni.dispose(); } else { hero.boot(); uni.watch(); }
 });
 
 /* ---------- Header and menu ---------- */
 const menu = $('#menu');
 const nav = $('#nav');
-menu.addEventListener('click', () => {
-  const open = menu.getAttribute('aria-expanded') !== 'true';
+const setMenu = (open) => {
   menu.setAttribute('aria-expanded', String(open));
   menu.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
   nav.classList.toggle('open', open);
-});
-nav.addEventListener('click', (e) => { if (e.target.closest('a')) { nav.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); } });
+};
+menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus(); } });
 const onScroll = () => root.classList.toggle('scrolled', scrollY > 24);
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
-/* ---------- Reveal on scroll ---------- */
+/* ---------- Reveal on scroll (below the fold only) ---------- */
 if (!reducedMotion && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  $$('.section, .step, .dept, .services li, .demos li').forEach((el) => { el.classList.add('reveal'); io.observe(el); });
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+  $$('.section-head, .solution, .process li, .case, .edges > div, .dept').forEach((el) => {
+    if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('reveal'); io.observe(el); }
+  });
 }
 
-/* ---------- 3D world ---------- */
-let world = null;
-const canvas = $('#world');
-const dialog = $('#region');
-const labelsEl = $('#world-labels');
-const universe = $('#universo');
-let worldVisible = true;
-let booting = null;
-
-function bootWorld() {
-  if (world || lite) return Promise.resolve(world);
-  booting ??= loadWorld().finally(() => { booting = null; });
-  return booting;
-}
-
-async function loadWorld() {
-  try {
-    const { createWorld } = await import('./world/world.js');
-    if (lite || world) return world;
-    world = createWorld({
-      canvas, labels: labelsEl, regions: REGIONS, tier, reducedMotion,
-      onSelect: (id) => openRegion(id),
-      onStats: (s) => { window.__worldStats = s; },
-      onLost: () => {
-        world?.dispose(); world = null; window.__world = null;
-        lite = true; root.dataset.mode = 'lite'; root.classList.remove('world-ready'); syncModeBtn();
-      },
-    });
-    window.__world = world;
-    root.classList.add('world-ready');
-    updateProgress();
-    if (worldVisible) world.start();
-    return world;
-  } catch (err) {
-    console.error('3D indisponível, usando o modo leve', err);
-    lite = true; root.dataset.mode = 'lite'; syncModeBtn();
-    return null;
-  }
-}
-
-// Pause rendering when the hero and universe are off screen; saves battery.
-const solid = $('.solid');
+/* ---------- Hero: the EloNext mark in glass ---------- */
+const heroSection = $('#inicio');
+const hero = {
+  scene: null,
+  visible: true,
+  loading: null,
+  boot() {
+    if (lite || this.scene || this.loading) return;
+    this.loading = import('./scenes/mark.js').then(({ createScene }) => {
+      this.loading = null;
+      if (lite || this.scene) return;
+      try {
+        this.scene = createScene({ canvas: $('#hero-canvas'), count: REGIONS.length, tier, reducedMotion });
+      } catch { return; }
+      $('#hero-canvas').addEventListener('scene-lost', () => this.dispose(), { once: true });
+      if (!reducedMotion) addEventListener('pointermove', this.onPointer, { passive: true });
+      this.sync();
+      if (this.visible && !document.hidden) this.scene.start();
+      root.classList.add('hero-live');
+      window.__hero = this.scene;
+    }).catch(() => { this.loading = null; });
+  },
+  onPointer: (e) => {
+    if (!hero.scene) return;
+    hero.scene.state.pointerX = (e.clientX / innerWidth) * 2 - 1;
+    hero.scene.state.pointerY = (e.clientY / innerHeight) * 2 - 1;
+  },
+  sync() {
+    if (!this.scene) return;
+    // Scrolling out of the hero opens the mark and lets the department crystals out.
+    const p = Math.min(1, Math.max(0, scrollY / Math.max(heroSection.offsetHeight * 0.8, 1)));
+    this.scene.state.chapter = p > 0.02 ? 'lab' : 'hero';
+    this.scene.state.p = p;
+  },
+  dispose() {
+    removeEventListener('pointermove', this.onPointer);
+    this.scene?.dispose();
+    this.scene = null;
+    window.__hero = null;
+    root.classList.remove('hero-live');
+  },
+};
+addEventListener('scroll', () => hero.sync(), { passive: true });
 new IntersectionObserver(([e]) => {
-  worldVisible = !e.isIntersecting || e.boundingClientRect.top > 0;
-  if (!world) return;
-  const overlay = $('#region').open;
-  if (worldVisible || overlay) world.start(); else world.stop();
-}, { threshold: [0, 0.98] }).observe(solid);
-document.addEventListener('visibilitychange', () => { if (!world) return; if (document.hidden) world.stop(); else if (worldVisible || dialog.open) world.start(); });
+  hero.visible = e.isIntersecting;
+  if (!hero.scene) return;
+  if (hero.visible && !document.hidden && !dialog.open) hero.scene.start(); else hero.scene.stop();
+}).observe(heroSection);
 
-function updateProgress() {
-  if (!world) return;
-  const r = universe.getBoundingClientRect();
-  const total = r.height - innerHeight;
-  const p = Math.min(1, Math.max(0, -r.top / Math.max(total, 1)));
-  world.setProgress(p);
-  const inUniverse = r.top < innerHeight * 0.35 && r.bottom > innerHeight * 0.5;
-  world.setLabelsVisible(inUniverse && !dialog.open);
-  world.setHero(Math.min(1, Math.max(0, 1 - scrollY / innerHeight)));
-  root.classList.toggle('in-universe', inUniverse);
-}
-addEventListener('scroll', updateProgress, { passive: true });
-addEventListener('resize', updateProgress);
-
+/* ---------- Universe: navigable 3D atlas, booted when it comes near ---------- */
+const stage = $('#universe-stage');
+const label = $('#universe-label');
 const explore = $('#explore');
+const uni = {
+  scene: null,
+  visible: false,
+  loading: null,
+  io: null,
+  watch() {
+    if (lite || this.io) return;
+    this.io = new IntersectionObserver(([e]) => {
+      this.visible = e.isIntersecting;
+      if (this.visible) this.boot();
+      if (!this.scene) return;
+      if (this.visible && !document.hidden && !dialog.open) this.scene.start(); else this.scene.stop();
+    }, { rootMargin: '300px 0px' });
+    this.io.observe(stage);
+  },
+  boot() {
+    if (lite || this.scene || this.loading) return;
+    this.loading = import('./scenes/universe.js').then(({ createUniverse }) => {
+      this.loading = null;
+      if (lite || this.scene) return;
+      try {
+        this.scene = createUniverse({
+          canvas: $('#universe-canvas'), departments: REGIONS.map((r) => region(r.id)), tier, reducedMotion, embedded: true,
+          onPick: (id) => (id === 'core' ? this.scene.flyTo('core') : openRegion(id)),
+          onHover: (id) => { label.textContent = id === 'core' ? 'Núcleo AI-LABS' : region(id)?.name ?? ''; },
+        });
+      } catch { return; }
+      $('#universe-canvas').addEventListener('scene-lost', () => this.dispose(), { once: true });
+      root.classList.add('universe-live');
+      window.__world = this.scene;
+      if (this.visible && !document.hidden && !dialog.open) this.scene.start();
+      requestAnimationFrame(this.trackLabel);
+    }).catch(() => { this.loading = null; });
+  },
+  last: '',
+  trackLabel: () => {
+    const s = uni.scene;
+    if (!s) return;
+    const pos = s.hovered && s.screenOf(s.hovered);
+    const next = pos ? `translate(${Math.round(pos.x)}px, ${Math.round(pos.y)}px) translate(-50%, -100%)` : '';
+    if (next !== uni.last) { uni.last = next; label.hidden = !next; if (next) label.style.transform = next; }
+    requestAnimationFrame(uni.trackLabel);
+  },
+  dispose() {
+    this.io?.disconnect(); this.io = null;
+    this.scene?.dispose(); this.scene = null;
+    window.__world = null;
+    label.hidden = true;
+    root.classList.remove('universe-live');
+  },
+};
 explore.addEventListener('click', () => {
   const on = explore.getAttribute('aria-pressed') !== 'true';
   explore.setAttribute('aria-pressed', String(on));
-  world?.setInteractive(on || matchMedia('(pointer: fine)').matches);
+  uni.scene?.setExplore(on);
   root.classList.toggle('exploring', on);
-  if (on) universe.querySelector('.universe-sticky').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+});
+$$('.universe-atlas [data-go]').forEach((b) => b.addEventListener('click', () => {
+  const id = b.dataset.go;
+  $$('.universe-atlas [aria-current]').forEach((x) => x.removeAttribute('aria-current'));
+  b.setAttribute('aria-current', 'true');
+  uni.scene?.flyTo(id);
+  if (id === 'core') $('#nucleo').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest' });
+  else openRegion(id);
+}));
+$('#universe-canvas').addEventListener('keydown', (e) => {
+  const s = uni.scene;
+  if (!s || e.altKey || e.ctrlKey || e.metaKey) return;
+  const ids = ['core', ...REGIONS.map((r) => r.id)];
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    const i = Math.max(0, ids.indexOf(s.focus ?? 'core'));
+    s.flyTo(ids[(i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length]);
+  } else if (e.key === 'Enter' && s.focus && s.focus !== 'core') openRegion(s.focus);
+  else if (e.key === 'Escape') s.flyTo(null);
 });
 
-/* ---------- Intro (short, optional, skippable) ---------- */
-function runIntro() {
-  const intro = $('#intro');
-  const seen = session.get('enw.intro');
-  if (lite || reducedMotion || seen || location.hash || params.has('semintro')) return;
-  session.set('enw.intro', '1');
-  intro.hidden = false;
-  root.classList.add('intro-on');
-  const behind = [$('main'), $('.topbar'), $('.footer')];
-  behind.forEach((el) => { el.inert = true; });
-  let tl = null;
-  const end = () => {
-    if (intro.hidden) return;
-    tl?.progress(1);
-    intro.classList.add('out');
-    root.classList.remove('intro-on');
-    behind.forEach((el) => { el.inert = false; });
-    $('#inicio h1').setAttribute('tabindex', '-1');
-    $('#inicio h1').focus({ preventScroll: true });
-    setTimeout(() => { intro.hidden = true; }, 600);
-    removeEventListener('keydown', onKey);
-  };
-  const onKey = (e) => { if (e.key === 'Escape') end(); };
-  addEventListener('keydown', onKey);
-  $('#intro-skip').addEventListener('click', end);
-  $('#intro-skip').focus({ preventScroll: true });
-  const t = setTimeout(end, 4200);
-  bootWorld().then((w) => { tl = w?.intro(() => { clearTimeout(t); end(); }) ?? null; });
-}
+document.addEventListener('visibilitychange', () => {
+  for (const x of [hero, uni]) {
+    if (!x.scene) continue;
+    if (document.hidden) x.scene.stop(); else if (x.visible && !dialog.open) x.scene.start();
+  }
+});
 
-/* ---------- Region dialog with hash routing ---------- */
-const demos = import.meta.glob('./demos/*.js');
+/* ---------- Department dialog with hash routing ---------- */
+const dialog = $('#region');
 const body = $('#region-body');
-const ROLE = { planner: 'Planejador', executor: 'Executor', auditor: 'Auditor' };
 let cleanup = null;
 let current = null;
 let opener = null;
-let seq = 0;
 
-function regionData(id) {
-  const r = REGIONS.find((x) => x.id === id);
-  const d = labs.departments.find((x) => x.id === id);
-  return r && d ? { ...r, ...d } : null;
-}
-
-async function openRegion(id, { fromHash = false } = {}) {
-  const r = regionData(id);
+function openRegion(id, { fromHash = false } = {}) {
+  const r = region(id);
   if (!r) return;
   if (dialog.open && current === id) return;
-  const tok = ++seq;
-  if (!fromHash && location.hash !== `#regiao/${id}`) { history.pushState(null, '', `#regiao/${id}`); }
-  if (!dialog.open) { opener = document.activeElement; }
-  cleanup?.(); cleanup = null;
+  if (!fromHash && location.hash !== `#regiao/${id}`) history.pushState(null, '', `#regiao/${id}`);
+  if (!dialog.open) opener = document.activeElement;
+  cleanup?.();
   current = id;
-  const i = REGIONS.indexOf(REGIONS.find((x) => x.id === id));
-  const prev = REGIONS[(i + 19) % 20];
-  const next = REGIONS[(i + 1) % 20];
+  const i = REGIONS.findIndex((x) => x.id === id);
+  const prev = region(REGIONS[(i + REGIONS.length - 1) % REGIONS.length].id);
+  const next = region(REGIONS[(i + 1) % REGIONS.length].id);
   dialog.style.setProperty('--h', r.hue);
-  $('#region-kicker').textContent = `Região ${String(r.order).padStart(2, '0')} · ${r.place}`;
-  $('#region-title').textContent = r.name;
-  const pName = (x) => labs.departments.find((d) => d.id === x.id).name;
-  $('#region-prev').textContent = `← ${pName(prev)}`;
+  $('#region-kicker').textContent = `Departamento ${String(r.order).padStart(2, '0')} de ${REGIONS.length}`;
+  $('#region-prev').textContent = `← ${prev.name}`;
   $('#region-prev').onclick = () => openRegion(prev.id);
-  $('#region-next').textContent = `${pName(next)} →`;
+  $('#region-next').textContent = `${next.name} →`;
   $('#region-next').onclick = () => openRegion(next.id);
-  const demoBox = h('div', { class: 'demo', 'aria-busy': 'true' }, h('p', { class: 'muted', text: 'Carregando a demonstração…' }));
-  const skillItem = (s) => h('li', { class: r.used.includes(s) ? 'used' : r.shown.includes(s) ? 'shown' : '' }, h('code', { text: s }));
-  body.replaceChildren(
-    h('p', { class: 'lead', text: r.pitch }),
-    h('div', { class: 'region-grid' },
-      h('section', { class: 'demo-wrap', 'aria-labelledby': 'demo-h' }, h('h3', { id: 'demo-h', text: r.demo.title }), h('p', { class: 'muted', text: r.demo.text }), demoBox),
-      h('aside', { class: 'region-side' },
-        h('h3', { text: 'Capacidades' }), h('ul', { class: 'caps' }, r.capabilities.map((c) => h('li', { text: c }))),
-        h('h3', { text: 'Agentes' }), h('ul', { class: 'agents' }, Object.entries(r.agents).map(([role, name]) => h('li', {}, h('span', { text: ROLE[role] }), h('code', { text: name })))),
-        h('details', {}, h('summary', { text: `${r.skills.length} skills do departamento` }),
-          h('p', { class: 'legend' }, h('span', { class: 'key used' }), 'usada no site ', h('span', { class: 'key shown' }), 'demonstrada'),
-          h('ul', { class: 'skills' }, r.skills.map(skillItem))),
-        h('a', { class: 'more', href: `departamentos/${id}/`, text: 'Página do departamento' }),
-        r.regulated ? h('p', { class: 'note', text: 'Área regulada: decisões finais exigem um profissional responsável.' }) : null)),
-  );
+  cleanup = renderDepartment(body, id, { webgl: webgl && !lite, base: './', titleId: 'region-title' });
   const switching = dialog.open;
   if (!dialog.open) dialog.showModal();
   root.classList.add('region-open');
-  world?.setLabelsVisible(false);
-  world?.focus(id);
-  world?.start();
+  hero.scene?.stop();
+  uni.scene?.stop();
+  uni.scene?.flyTo(id, { instant: true });
+  dialog.querySelector('.region-inner').scrollTop = 0;
   if (switching) $('#region-title').focus({ preventScroll: true });
   else $('#region-close').focus({ preventScroll: true });
-  try {
-    const mod = await demos[`./demos/${id}.js`]();
-    if (tok !== seq) return;
-    demoBox.replaceChildren();
-    const c = await mod.mount(demoBox, { webgl: webgl && !lite, lite });
-    if (tok !== seq) { if (typeof c === 'function') c(); return; }
-    cleanup = typeof c === 'function' ? c : null;
-  } catch (err) {
-    console.error(err);
-    demoBox.replaceChildren(h('p', { class: 'bad', text: 'Não foi possível carregar esta demonstração. Recarregue a página e tente de novo.' }));
-  } finally {
-    demoBox.removeAttribute('aria-busy');
-  }
 }
 
-function teardown() {
-  seq++;
+dialog.addEventListener('close', () => {
+  if (dialog.open) return; // reopened before the queued close event ran
   cleanup?.(); cleanup = null; current = null;
+  body.replaceChildren();
   root.classList.remove('region-open');
-  world?.unfocus();
-  if (world && !worldVisible) world.stop();
-  updateProgress();
-}
-dialog.addEventListener('close', teardown);
+  for (const x of [hero, uni]) if (x.scene && x.visible && !document.hidden) x.scene.start();
+});
 
 function closeRegion({ fromHash = false } = {}) {
   if (!dialog.open) return;
@@ -276,26 +265,10 @@ const route = () => {
 addEventListener('hashchange', route);
 addEventListener('popstate', () => { if (!location.hash.startsWith('#regiao/')) closeRegion({ fromHash: true }); });
 
-/* ---------- Small live facts ---------- */
-const gpu = $('#webgpu');
-if (gpu) {
-  if (!('gpu' in navigator)) gpu.textContent = 'WebGPU: não disponível neste navegador; o universo usa WebGL 2.';
-  else navigator.gpu.requestAdapter().then((a) => { gpu.textContent = a ? 'WebGPU: disponível neste navegador; o universo usa WebGL 2 pela compatibilidade maior.' : 'WebGPU: sem adaptador; o universo usa WebGL 2.'; }).catch(() => { gpu.textContent = 'WebGPU: indisponível; o universo usa WebGL 2.'; });
-}
-const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
-idle(async () => {
-  const { CASES } = await import('./demos/quality.js');
-  let pass = 0;
-  for (const [, fn] of CASES) { try { if (fn() === true) pass++; } catch { /* counted as failure */ } }
-  const el = $('#site-tests');
-  if (el) el.textContent = `${pass}/${CASES.length}`;
-});
-
 /* ---------- Boot ---------- */
-if (!lite) {
-  if (!session.get('enw.intro') && !reducedMotion && !location.hash && !params.has('semintro')) runIntro();
-  else bootWorld();
-}
+// Text and poster paint first; the 3D starts once the page is idle.
+const start3D = () => idle(() => { hero.boot(); uni.watch(); }, { timeout: 1500 });
+if (!lite) { if (document.readyState === 'complete') start3D(); else addEventListener('load', start3D, { once: true }); }
 if (location.hash.startsWith('#regiao/')) route();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD && (location.protocol === 'https:' || location.hostname === 'localhost')) {

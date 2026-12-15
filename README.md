@@ -12,11 +12,11 @@ Universo digital interativo da EloNext Tech. Cada uma das 20 regiões representa
 
 | Parte | Descrição |
 |---|---|
-| Universo 3D | Three.js com núcleo de vidro, 20 cristais com materiais físicos (PBR), shaders próprios de céu, poeira e conexões, voos de câmera com GSAP e rolagem cinematográfica |
-| 20 regiões | Capacidades, agentes (planejador, executor, auditor), as 20 skills do departamento e uma demonstração |
+| Página inicial | Apresentação da EloNext com o logotipo em vidro 3D, linhas de solução, universo navegável, processo de trabalho, projetos com objetivo, solução, tecnologia e resultado, diferenciais, departamentos e contato |
+| Universo 3D | Three.js com o núcleo do AI-LABS e 20 departamentos, cada um com emblema próprio, cristais das skills, faróis dos agentes e anéis dos perfis sob demanda; iluminação de estúdio gerada no navegador; versão em tela cheia em `/universo/` |
 | 20 demonstrações | Roteador BM25 das 400 skills, grafo de módulos, lista virtual de 100 mil linhas, API simulada com limite de taxa, índice contra varredura, contraste WCAG, material PBR, diagnóstico do aparelho, laboratório XSS isolado, autoescala, Web Audio, jogo com passo fixo, fluxo com aprovação humana, testes ao vivo, Kanban com Monte Carlo, quiz de Leitner, UTM e Open Graph, NPS, análise de CSV, VPL/TIR e Price contra SAC |
-| Conteúdo | Início, sobre, universo, departamentos, serviços, projetos, demonstrações, laboratório, tecnologias, indicadores verificáveis, portfólio, documentação, contato, privacidade e 20 páginas estáticas de departamento |
-| Modo leve | Sem WebGL ou por escolha: mapa 2D com o mesmo conteúdo e as mesmas demonstrações |
+| Páginas estáticas | 20 páginas de departamento, privacidade e 404, legíveis sem JavaScript |
+| Modo leve | Sem WebGL ou por escolha: o mesmo conteúdo e as mesmas demonstrações, sem a cena 3D |
 
 Dados sintéticos são identificados na interface. Nenhuma simulação é apresentada como serviço em produção.
 
@@ -31,18 +31,15 @@ npm test               # testes unitários (node:test)
 npm run build          # build de produção em dist/ + páginas de departamento e sitemap
 npm run test:e2e       # testes ponta a ponta com Playwright (depois do build)
 BROWSERS=chromium,firefox,webkit npm run test:e2e
-npm run coverage:matrix  # regenera docs/matriz-cobertura.md
 ```
 
 Para atualizar os números do AI-LABS, com um clone local dele:
 
 ```bash
-python3 tools/sync_labs.py ../AI-LABS            # rápido
-python3 tools/sync_labs.py ../AI-LABS --quality  # inclui a nota 7.0 (cerca de 3 minutos)
-npm run coverage:matrix
+python3 tools/sync_labs.py ../AI-LABS
 ```
 
-O script exporta só metadados públicos (nomes, títulos, primeira frase da descrição, contagens). Procedimentos das skills, instruções dos agentes e a orquestração não são copiados.
+O script exporta só metadados públicos (nomes, títulos, primeira frase da descrição, contagens). Notas de qualidade, auditorias, resultados de testes, procedimentos das skills, instruções dos agentes e a orquestração não são copiados.
 
 ## Publicação
 
@@ -52,21 +49,19 @@ O workflow `.github/workflows/pages.yml` publica `dist/` no GitHub Pages a cada 
 2. Em **Settings → Pages**, escolha **Source: GitHub Actions**.
 3. Rode o workflow **Publicar no GitHub Pages** (aba Actions) ou faça um push na `main`.
 
-O CI (`ci.yml`) roda auditoria de dependências, testes unitários, build e a suíte ponta a ponta em Chromium, Firefox e WebKit, e guarda capturas e métricas como artefato.
+O CI (`ci.yml`) roda auditoria de dependências, testes unitários, build e a suíte ponta a ponta em Chromium, Firefox e WebKit.
 
 ## Documentação
 
 - [Arquitetura e decisões](docs/arquitetura.md)
-- [Testes e evidências](docs/testes.md)
+- [Testes](docs/testes.md)
 - [Segurança](docs/seguranca.md)
-- [Matriz de cobertura das skills](docs/matriz-cobertura.md)
-- [Registro de progresso](docs/progress.md)
 - [Changelog](CHANGELOG.md) · [Avisos de terceiros](THIRD_PARTY_NOTICES.md)
 
 ---
 
 ## English
 
-EloNext World is the interactive showcase of EloNext Tech: a Three.js universe with one region per EloNext AI-LABS department, each with a working in-browser demo, verifiable indicators read from the AI-LABS catalog, a light 2D mode, and static department pages for search engines. Build with `npm ci && npm run build`; test with `npm test` and `npm run test:e2e`. Deployment to GitHub Pages runs from `.github/workflows/pages.yml` once the repository is public and Pages uses the GitHub Actions source. The interface is in Brazilian Portuguese.
+EloNext World is the showcase of EloNext Tech: a cinematic home page with a 3D glass mark, solutions, projects and an embedded Three.js universe with one district per EloNext AI-LABS department, each with a working in-browser demo, figures read from the public AI-LABS catalog, a light mode without WebGL, and static department pages for search engines. Build with `npm ci && npm run build`; test with `npm test` and `npm run test:e2e`. Deployment to GitHub Pages runs from `.github/workflows/pages.yml` once the repository is public and Pages uses the GitHub Actions source. The interface is in Brazilian Portuguese.
 
 Desenvolvido por EloNext.

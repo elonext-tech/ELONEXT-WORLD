@@ -12,30 +12,11 @@
   "workflows": 3,
   "catalog_items": 587,
   "python_tests": 141,
-  "temporary_profiles": 40,
-  "audit_findings": 899,
-  "audit_findings_fixed": 898
+  "temporary_profiles": 40
  },
  "catalog_status": {
   "Beta": 1,
   "Experimental": 586
- },
- "quality7": {
-  "total": 400,
-  "mean": 76.0,
-  "min": 66,
-  "max": 79,
-  "read": 400
- },
- "testing_lab": {
-  "guard": "passed",
-  "catalog": "passed",
-  "skills-audit": "passed",
-  "agents-audit": "passed",
-  "mcp": "passed",
-  "isolation": "not run",
-  "portal-browser": "not run",
-  "live-models": "not run"
  },
  "departments": [
   {

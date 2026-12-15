@@ -10,12 +10,8 @@ test('one region per AI-LABS department, in order', () => {
   assert.deepEqual(REGIONS.map((r) => r.id), labs.departments.map((d) => d.id));
 });
 
-test('used and shown skills exist in their own department and do not overlap', () => {
-  for (const r of REGIONS) {
-    const dept = labs.departments.find((d) => d.id === r.id);
-    for (const s of [...r.used, ...r.shown]) assert.ok(dept.skills.includes(s), `${r.id}: ${s} is not a ${r.id} skill`);
-    assert.equal(r.used.filter((s) => r.shown.includes(s)).length, 0, `${r.id}: skill both used and shown`);
-  }
+test('regions carry no internal skill annotations', () => {
+  for (const r of REGIONS) assert.ok(!('used' in r) && !('shown' in r), `${r.id}: skill usage records are internal`);
 });
 
 test('every region has a demo module, three agents and twenty skills', () => {

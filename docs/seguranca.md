@@ -28,4 +28,5 @@ object-src 'none'; base-uri 'self'; form-action 'none'
 
 - `npm audit --omit=dev --audit-level=high` no CI.
 - Teste ponta a ponta: CSP estrita em todas as páginas, zero scripts inline executáveis, zero requisições a outras origens, varredura de segredos em `dist/`.
-- Auditoria independente pelos agentes `udp_security` e `udp_accessibility` do AI-LABS (resultados em [testes.md](testes.md)).
+- Revisão independente de segurança e acessibilidade antes de cada versão.
+- Camada pública: um teste impede que registros internos (resultados, notas, auditorias, planos) entrem no repositório ou no build.

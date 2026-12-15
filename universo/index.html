@@ -5,14 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; frame-src 'self' about:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Conceito A · EloNext Digital Universe</title>
-<meta name="description" content="Prévia de design: um universo navegável com o núcleo do AI-LABS e os 20 departamentos da EloNext Tech, com {{own_skills}} skills, {{agents}} agentes e {{temporary_profiles}} perfis temporários.">
-<meta name="robots" content="noindex">
+<title>Universo EloNext · EloNext Tech</title>
+<meta name="description" content="Um universo navegável com o núcleo do AI-LABS e os 20 departamentos da EloNext Tech, com {{own_skills}} skills, {{agents}} agentes e {{temporary_profiles}} perfis temporários.">
 <meta name="site-root" content="../">
 <meta name="theme-color" content="#02040a">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script type="module" src="/src/concepts/a/main.js"></script>
+<script type="module" src="/src/universe-page.js"></script>
 </head>
 <body>
 <a class="skip" href="#atlas">Ir para a lista de departamentos</a>
@@ -21,10 +20,9 @@
 
 <header class="bar">
   <a class="brand" href="../" aria-label="EloNext World, versão atual"><img src="../logo.svg" alt="" width="26" height="26"><span>EloNext</span></a>
-  <span class="preview-tag">Conceito A · prévia</span>
-  <nav aria-label="Prévias">
-    <a href="../">Versão atual</a>
-    <a href="../conceito-b/">Conceito B</a>
+  <nav aria-label="Navegação">
+    <a href="../">Página inicial</a>
+    <a href="../#contato">Contato</a>
   </nav>
   <label class="quality"><span class="sr-only">Qualidade gráfica</span>
     <select id="quality">
@@ -40,8 +38,8 @@
   <div class="intro">
     <p class="eyebrow">EloNext Digital Universe</p>
     <h1>Um núcleo. Vinte departamentos.</h1>
-    <p class="lead">No centro, o EloNext AI-LABS. Cada cristal é uma skill, cada farol é um agente e cada anel é um perfil temporário. Escolha um destino.</p>
-    <p class="counts"><b>{{own_skills}}</b> skills <b>{{agents}}</b> agentes <b>{{temporary_profiles}}</b> perfis <b>{{departments}}</b> departamentos</p>
+    <p class="lead">No centro, o EloNext AI-LABS. Cada cristal é uma skill, cada farol, um agente, e cada anel, um perfil especializado. Escolha um destino.</p>
+    <p class="counts"><b>{{own_skills}}</b> skills <b>{{agents}}</b> agentes <b>{{temporary_profiles}}</b> perfis sob demanda <b>{{departments}}</b> departamentos</p>
   </div>
 
   <nav class="atlas" id="atlas" aria-label="Departamentos">
@@ -67,6 +65,6 @@
   </div>
 </dialog>
 
-<footer class="foot"><span>Desenvolvido por EloNext · prévia de design, não substitui a versão atual</span> <a href="../privacidade.html">Privacidade</a></footer>
+<footer class="foot"><span>EloNext Tech</span> <a href="../privacidade.html">Privacidade</a></footer>
 </body>
 </html>

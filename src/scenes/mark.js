@@ -5,7 +5,7 @@
  * scene is deterministic for a given scroll position.
  */
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { studioEnvironment } from './studio.js';
 
 const BARS = [
   // The official mark (portal/mark.svg), viewBox 0 0 40 40, y down.
@@ -16,8 +16,8 @@ const BARS = [
 
 function barGeometry(points) {
   const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2((x - 20) / 10, (20 - y) / 10)));
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.55, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.045, bevelSegments: 4, curveSegments: 1 });
-  geo.translate(0, 0, -0.275);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.9, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.08, bevelSegments: 6, curveSegments: 1 });
+  geo.translate(0, 0, -0.45);
   return geo;
 }
 
@@ -30,13 +30,10 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
   let dprCap = tier === 'high' ? 1.75 : 1.25;
   renderer.setPixelRatio(Math.min(devicePixelRatio, dprCap));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.3;
 
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const env = pmrem.fromScene(room, 0.03).texture;
-  room.dispose();
+  const env = studioEnvironment(renderer);
   scene.environment = env;
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
@@ -147,16 +144,16 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
     const open = chapter === 'hero' ? 0 : chapter === 'lab' ? ease(clamp01(p * 1.6)) : chapter === 'contact' ? 1 - ease(clamp01(p * 2.5)) : 1;
     const fade = chapter === 'hero' || chapter === 'contact' ? 1 : chapter === 'lab' ? 1 - ease(clamp01((p - 0.35) * 2)) : 0;
     const markX = compact ? 0 : chapter === 'hero' || chapter === 'lab' ? 2.2 : 0;
-    const markY = chapter === 'contact' ? (compact ? 2.6 : 2.2) : compact ? 2.3 : 0;
+    const markY = chapter === 'contact' ? (compact ? 2.6 : 2.2) : compact ? 2.05 : 0;
     mark.position.x = mix(mark.position.x, markX, reducedMotion ? 1 : 0.08);
     mark.position.y = mix(mark.position.y, markY, reducedMotion ? 1 : 0.08);
-    mark.rotation.y = -0.45 + Math.sin(idle * 2) * 0.25 + state.pointerX * 0.15 * motion;
-    mark.rotation.x = 0.12 + state.pointerY * 0.08 * motion;
+    mark.rotation.y = -0.62 + Math.sin(idle * 2) * 0.22 + state.pointerX * 0.15 * motion;
+    mark.rotation.x = 0.3 + state.pointerY * 0.08 * motion;
     bars.forEach((b, i) => {
       b.position.z = (i - 1) * open * 1.4;
       b.position.x = (i - 1) * open * -0.6;
     });
-    mark.scale.setScalar(Math.max(0.0001, fade) * (chapter === 'contact' ? 0.42 : compact ? 0.62 : 0.8));
+    mark.scale.setScalar(Math.max(0.0001, fade) * (chapter === 'contact' ? 0.42 : compact ? 0.46 : 0.8));
     mark.visible = fade > 0.01;
 
     // Shards: a ring on the side opposite the text, absent behind the portfolio.
@@ -226,7 +223,7 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
     dispose() {
       api.stop(); ro.disconnect(); canvas.removeEventListener('webglcontextlost', onLost);
       bars.forEach((b) => b.geometry.dispose());
-      [glass, blue, shardMat, glowMat, backMat, back.geometry, shardGeo, glow.geometry, env, pmrem].forEach((x) => x.dispose());
+      [glass, blue, shardMat, glowMat, backMat, back.geometry, shardGeo, glow.geometry, env].forEach((x) => x.dispose());
       shards.dispose(); renderer.dispose();
     },
   };

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 // department.js imports JSON and Vite globs, so read its constants as text.
-const src = readFileSync(new URL('../../src/concepts/shared/department.js', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../../src/ui/department.js', import.meta.url), 'utf8');
 const list = (name) => JSON.parse(src.match(new RegExp(`export const ${name} = (\\[[^\\]]*\\])`))[1].replace(/'/g, '"'));
 const e2e = readFileSync(new URL('../e2e/run.mjs', import.meta.url), 'utf8');
 
