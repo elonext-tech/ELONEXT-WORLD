@@ -1,7 +1,7 @@
-/* Styles for the 20 demos, shared by the main site and both concepts. */
+/* Styles for the technical area: the demo dialog and the 20 demos. Loaded only by /demonstracoes/. */
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-.chip { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.04); font-size: 0.86rem; font-weight: 600; transition: background 0.2s, border-color 0.2s; }
+.chip { display: inline-flex; align-items: center; color: var(--ink); min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.04); font-size: 0.86rem; font-weight: 600; transition: background 0.2s, border-color 0.2s; }
 .chip:hover, .chip[aria-pressed='true'] { background: rgba(91, 140, 255, 0.18); border-color: rgba(91, 140, 255, 0.6); }
 .muted { color: var(--muted); }
 .note { color: var(--muted); font-size: 0.88rem; }
@@ -81,3 +81,43 @@ button { cursor: pointer; }
 .kpis small { color: var(--muted); }
 .kpis strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 
+
+/* Department dialog */
+.region { width: min(1040px, 100% - 24px); max-height: calc(100% - 24px); padding: 0; border: 1px solid hsla(var(--h), 85%, 72%, 0.24); border-radius: 22px; color: var(--ink); background: linear-gradient(165deg, hsla(var(--h), 60%, 22%, 0.5), rgba(5, 9, 20, 0.97) 40%); box-shadow: 0 40px 120px -20px rgba(0, 0, 0, 0.85); overflow: hidden; }
+.region::backdrop { background: rgba(1, 3, 8, 0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.region[open] { animation: pop 0.5s var(--ease); }
+@keyframes pop { from { opacity: 0; transform: translateY(16px) scale(0.985); } }
+.region-inner { max-height: calc(100dvh - 26px); overflow: auto; overscroll-behavior: contain; padding: clamp(20px, 3.5vw, 40px); }
+.region-head { position: sticky; top: calc(-1 * clamp(20px, 3.5vw, 40px)); z-index: 2; display: flex; justify-content: space-between; align-items: center; margin: calc(-1 * clamp(20px, 3.5vw, 40px)) calc(-1 * clamp(20px, 3.5vw, 40px)) 8px; padding: 14px clamp(20px, 3.5vw, 40px); background: rgba(5, 9, 20, 0.92); border-bottom: 1px solid var(--line); }
+.region-head .eyebrow { margin: 0; }
+.close { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.04); color: var(--ink); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.close:hover { background: rgba(255, 255, 255, 0.12); }
+.region-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+.dep-title { margin: 8px 0 10px; font-size: clamp(1.8rem, 3.4vw, 2.6rem); outline: none; }
+.dep-pitch { color: var(--ink-2); font-size: 1.08rem; max-width: 62ch; }
+.statuses { list-style: none; padding: 0; margin: 0 0 22px; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.statuses li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.status { flex: none; font-size: 0.72rem; padding: 3px 10px; border-radius: 99px; border: 1px solid; }
+.status-text { color: var(--muted); font-size: 0.82rem; }
+.st-catalog { color: var(--accent-ink); border-color: rgba(169, 193, 255, 0.4); }
+.st-sim { color: var(--warn); border-color: rgba(255, 210, 122, 0.4); }
+.st-real { color: var(--ok); border-color: rgba(95, 224, 176, 0.4); }
+.dep-demo { padding: clamp(16px, 2.4vw, 24px); border: 1px solid var(--line); border-radius: 16px; background: rgba(2, 4, 10, 0.5); margin-bottom: 24px; }
+.dep-demo h3 { font-size: 1.15rem; margin-bottom: 4px; }
+.dep-cols { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.dep-cols h3, .dep-skills summary { font-size: 1rem; margin: 0 0 10px; }
+.caps { margin: 0; padding-left: 18px; color: var(--ink-2); }
+.team { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.team li { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.team li span { color: var(--muted); font-size: 0.86rem; }
+.team code { color: hsl(var(--h) 90% 80%); }
+.dep-skills { margin-top: 22px; }
+.dep-skills summary { cursor: pointer; font-weight: 650; }
+.skillgrid { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.skillgrid li { padding: 3px 9px; border-radius: 8px; border: 1px solid var(--line); color: var(--ink-2); font-size: 0.82rem; }
+.dep-links { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px; font-weight: 650; }
+
+#region-title:focus { outline: none; }
+@media (prefers-reduced-transparency: reduce) { .region, .chip { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (forced-colors: active) { .chip { border: 1px solid CanvasText; } }
+@media print { .region { display: none !important; } }

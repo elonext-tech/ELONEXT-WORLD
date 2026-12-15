@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; frame-src 'self' about:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>EloNext Tech · Software, 3D e inteligência artificial com método</title>
-<meta name="description" content="A EloNext Tech projeta e constrói sites, aplicativos, experiências 3D e sistemas com inteligência artificial. Conheça as soluções, os projetos e os {{departments}} departamentos.">
+<title>EloNext Tech · Sites, aplicativos, 3D e inteligência artificial</title>
+<meta name="description" content="A EloNext Tech projeta e desenvolve sites, aplicativos, experiências 3D e sistemas com inteligência artificial.">
 <link rel="canonical" href="{{site}}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="EloNext Tech">
-<meta property="og:title" content="EloNext Tech · Software, 3D e inteligência artificial com método">
-<meta property="og:description" content="Sites, aplicativos, experiências 3D e inteligência artificial aplicada, com demonstrações que funcionam no navegador.">
+<meta property="og:title" content="EloNext Tech · Sites, aplicativos, 3D e inteligência artificial">
+<meta property="og:description" content="Produtos digitais, experiências 3D e inteligência artificial aplicada, do protótipo à operação.">
 <meta property="og:url" content="{{site}}">
 <meta property="og:image" content="{{site}}og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="projetos/hero-poster.jpg" as="image" fetchpriority="high">
+<link rel="preload" href="projetos/hero-poster.jpg" as="image" fetchpriority="high" media="(min-width: 761px)">
+<link rel="preload" href="projetos/hero-poster-mobile.jpg" as="image" fetchpriority="high" media="(max-width: 760px)">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"EloNext Tech","url":"{{site}}","logo":"{{site}}icon-512.png","sameAs":["https://github.com/elonext-tech"]},{"@type":"WebSite","name":"EloNext World","url":"{{site}}","inLanguage":"pt-BR"}]}</script>
 <script type="module" src="/src/main.js"></script>
 </head>
@@ -33,178 +34,91 @@
 <header class="topbar" id="topo">
   <a class="brand" href="#inicio" aria-label="EloNext, início"><img src="logo.svg" alt="" width="28" height="28"><span>EloNext</span></a>
   <nav class="nav" id="nav" aria-label="Seções">
-    <a href="#solucoes">Soluções</a>
-    <a href="#universo">Universo</a>
-    <a href="#projetos">Projetos</a>
     <a href="#sobre">Sobre</a>
-    <a href="#departamentos">Departamentos</a>
-    <a href="#contato" class="nav-cta">Fale com a EloNext</a>
+    <a href="#solucoes">Soluções</a>
+    <a href="#areas">Áreas de atuação</a>
+    <a href="#projetos">Projetos</a>
+    <a href="#contato" class="nav-cta">Contato</a>
   </nav>
-  <div class="topbar-tools">
-    <button type="button" class="mode" id="mode" aria-pressed="false">Modo leve</button>
-    <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Abrir menu"><span></span><span></span></button>
-  </div>
+  <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Abrir menu"><span></span><span></span></button>
 </header>
 
 <main id="conteudo">
   <section class="hero" id="inicio" aria-labelledby="hero-title">
     <div class="hero-stage" aria-hidden="true">
-      <img class="hero-poster" src="projetos/hero-poster.jpg" alt="" width="1600" height="1000" fetchpriority="high">
+      <picture><source media="(max-width: 760px)" srcset="projetos/hero-poster-mobile.jpg" width="585" height="1266"><img class="hero-poster" src="projetos/hero-poster.jpg" alt="" width="1600" height="1000" fetchpriority="high"></picture>
       <canvas class="hero-canvas" id="hero-canvas"></canvas>
     </div>
     <div class="wrap hero-copy">
       <p class="eyebrow">EloNext Tech</p>
-      <h1 id="hero-title">Software, 3D e inteligência artificial <span>que você pode conferir.</span></h1>
-      <p class="lead">Projetamos e construímos sites, aplicativos, experiências 3D e sistemas inteligentes. Agentes de IA especializados planejam, executam e revisam cada etapa, com supervisão humana nas decisões.</p>
-      <p class="actions"><a class="btn primary" href="#solucoes">Conhecer as soluções</a> <a class="btn ghost" href="#universo">Explorar o universo</a></p>
-      <ul class="facts" aria-label="A EloNext em números">
-        <li><strong>{{departments}}</strong> departamentos especializados</li>
-        <li><strong>{{own_skills}}</strong> skills próprias de engenharia</li>
-        <li><strong>{{agents}}</strong> agentes com papéis definidos</li>
-      </ul>
+      <h1 id="hero-title">Sites, aplicativos e inteligência artificial <span>com padrão de produto.</span></h1>
+      <p class="lead">A EloNext Tech projeta e desenvolve produtos digitais, experiências 3D e sistemas inteligentes, do primeiro protótipo à operação.</p>
+      <p class="actions"><a class="btn primary" href="#projetos">Ver projetos</a> <a class="btn ghost" href="#contato">Falar com a EloNext</a></p>
     </div>
+  </section>
+
+  <section class="section wrap about" id="sobre" aria-labelledby="sobre-title">
+    <div class="about-grid">
+      <header class="section-head">
+        <p class="eyebrow">Sobre a EloNext</p>
+        <h2 id="sobre-title">Engenharia com o mesmo padrão em cada etapa.</h2>
+      </header>
+      <div class="about-text">
+        <p>A EloNext Tech desenvolve produtos digitais para quem precisa de qualidade e prazo. Cada projeto passa por especialistas em design, engenharia, segurança e operação, com o mesmo padrão do início ao fim.</p>
+        <p>Esse padrão está reunido no EloNext AI-LABS, a biblioteca de engenharia da empresa. Agentes de inteligência artificial trabalham com ela, e as decisões importantes ficam com uma pessoa responsável.</p>
+      </div>
+    </div>
+    <dl class="figures">
+      <div><dt>{{departments}}</dt><dd>áreas de especialidade</dd></div>
+      <div><dt>{{own_skills}}</dt><dd>procedimentos de engenharia documentados</dd></div>
+      <div><dt>{{agents}}</dt><dd>agentes de IA com papéis definidos</dd></div>
+    </dl>
   </section>
 
   <section class="section wrap" id="solucoes" aria-labelledby="sol-title">
     <header class="section-head">
       <p class="eyebrow">Soluções</p>
       <h2 id="sol-title">Do primeiro protótipo ao sistema em operação.</h2>
-      <p class="lead">Cinco frentes de trabalho reúnem as {{departments}} especialidades da EloNext. Escolha um departamento para ver a demonstração.</p>
     </header>
     <ol class="solutions">
 <!--@solutions-->
     </ol>
   </section>
 
-  <section class="universe" id="universo" aria-labelledby="uni-title">
-    <div class="wrap universe-head">
-      <div>
-        <p class="eyebrow">Universo EloNext</p>
-        <h2 id="uni-title">Uma biblioteca no centro. Vinte especialidades ao redor.</h2>
-      </div>
-      <p class="lead">No núcleo está o EloNext AI-LABS, a biblioteca de engenharia da empresa. Cada cristal é uma skill, cada farol, um agente, e cada anel, um perfil especializado sob demanda.</p>
-    </div>
-    <div class="universe-frame wrap">
-      <div class="universe-stage" id="universe-stage">
-        <canvas class="universe-canvas" id="universe-canvas" tabindex="0" role="application" aria-roledescription="universo 3D" aria-label="Universo EloNext" aria-describedby="universe-hint"></canvas>
-        <p class="universe-label" id="universe-label" aria-hidden="true" hidden></p>
-        <div class="universe-tools">
-          <button type="button" class="chip" id="explore" aria-pressed="false">Explorar livremente</button>
-          <a class="chip" href="universo/">Tela cheia</a>
-        </div>
-        <p class="universe-hint" id="universe-hint">Clique em um departamento para abrir. Em “Explorar livremente”, arraste para girar e use a roda ou a pinça para aproximar. No teclado: setas para navegar, Enter para abrir, Esc para voltar.</p>
-        <p class="sr-only" id="universe-live" aria-live="polite"></p>
-      </div>
-      <nav class="universe-atlas" aria-label="Departamentos no universo">
-        <ul>
-          <li><button type="button" class="atlas-item core-item" data-go="core"><span>00</span>Núcleo AI-LABS</button></li>
-<!--@atlas-->
-        </ul>
-      </nav>
-    </div>
-    <div class="wrap core-figures" id="nucleo">
-      <dl>
-        <div><dt>{{own_skills}}</dt><dd>skills especializadas</dd></div>
-        <div><dt>{{agents}}</dt><dd>agentes principais</dd></div>
-        <div><dt>{{temporary_profiles}}</dt><dd>perfis especializados sob demanda</dd></div>
-        <div><dt>{{departments}}</dt><dd>departamentos</dd></div>
-        <div><dt>{{central_functions}}</dt><dd>funções centrais de orquestração</dd></div>
-      </dl>
-      <p class="source">Contagens lidas do catálogo público do <a href="{{labs_url}}">EloNext AI-LABS</a>.</p>
-    </div>
-  </section>
-
-  <section class="section wrap" id="servicos" aria-labelledby="serv-title">
+  <section class="section wrap" id="areas" aria-labelledby="areas-title">
     <header class="section-head">
-      <p class="eyebrow">Como trabalhamos</p>
-      <h2 id="serv-title">Como um projeto anda com a EloNext.</h2>
+      <p class="eyebrow">Áreas de atuação</p>
+      <h2 id="areas-title">{{departments}} especialidades, uma só equipe.</h2>
     </header>
-    <ol class="process">
-<!--@process-->
-    </ol>
+    <ul class="areas">
+<!--@areas-->
+    </ul>
   </section>
 
   <section class="section wrap" id="projetos" aria-labelledby="proj-title">
     <header class="section-head">
       <p class="eyebrow">Projetos</p>
-      <h2 id="proj-title">Trabalho publicado, aberto para conferir.</h2>
-      <p class="lead">Projetos próprios da EloNext. Código e catálogo abertos para conferir.</p>
+      <h2 id="proj-title">Projetos e soluções.</h2>
     </header>
+    <div class="projects">
 <!--@projects-->
-  </section>
-
-  <section class="section wrap" id="diferenciais" aria-labelledby="dif-title">
-    <header class="section-head">
-      <p class="eyebrow">Diferenciais</p>
-      <h2 id="dif-title">O que muda quando a EloNext entra no projeto.</h2>
-    </header>
-    <div class="edges">
-      <div><h3>Quem executa não aprova</h3><p>Cada departamento separa planejamento, execução e revisão. A entrega só segue depois que um revisor independente confere, e as decisões sem volta passam pelo responsável humano.</p></div>
-      <div><h3>Biblioteca própria de engenharia</h3><p>{{own_skills}} skills e {{agents}} agentes documentados, com o mesmo padrão em todas as equipes. O catálogo é aberto.</p></div>
-      <div><h3>Prova antes da entrega</h3><p>Testes automatizados em Chromium, Firefox e WebKit, acessibilidade medida e publicação por pipeline com reversão planejada.</p></div>
-      <div><h3>Números com fonte</h3><p>O que mostramos pode ser conferido: código, catálogo e demonstrações estão a um clique.</p></div>
     </div>
-  </section>
-
-  <section class="section wrap about" id="sobre" aria-labelledby="sobre-title">
-    <header class="section-head">
-      <p class="eyebrow">Sobre a EloNext</p>
-      <h2 id="sobre-title">Engenharia que mostra como trabalha.</h2>
-    </header>
-    <div class="about-grid">
-      <div class="about-text">
-        <p>A EloNext Tech desenvolve sites, aplicativos, experiências 3D e sistemas com inteligência artificial. O trabalho é organizado em {{departments}} departamentos apoiados pelo EloNext AI-LABS, a biblioteca de engenharia da empresa.</p>
-        <p>Em cada departamento, agentes de IA planejam, executam e revisam o trabalho sob supervisão humana. Quem executa não aprova a própria entrega, e as decisões que não têm volta passam pelo responsável.</p>
-      </div>
-      <div class="stack-list">
-        <h3>Tecnologias que usamos</h3>
-        <ul class="tech" aria-label="Tecnologias">
-          <li>Three.js e WebGL</li><li>GSAP</li><li>Vite</li><li>JavaScript</li><li>Python</li><li>Node.js</li><li>Playwright</li><li>axe-core</li><li>GitHub Actions</li><li>GitHub Pages</li><li>MCP</li><li>Web Audio</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="section wrap" id="departamentos" aria-labelledby="dep-title">
-    <header class="section-head">
-      <p class="eyebrow">Departamentos e demonstrações</p>
-      <h2 id="dep-title">Uma demonstração para cada departamento, rodando no seu navegador.</h2>
-      <p class="lead">Cada demonstração roda no seu navegador. Quando usa dados de exemplo, isso aparece na tela.</p>
-    </header>
-    <ol class="depts">
-<!--@departments-->
-    </ol>
   </section>
 
   <section class="section wrap contact" id="contato" aria-labelledby="cont-title">
     <p class="eyebrow">Contato</p>
     <h2 id="cont-title">Conte o que você quer construir.</h2>
-    <p class="lead">Descreva o projeto, o prazo e o que já existe. Por enquanto, o contato é feito por uma conversa pública no GitHub da EloNext: não inclua dados pessoais ou confidenciais.</p>
-    <p class="actions"><a class="btn primary" href="{{repo}}/issues/new">Abrir uma conversa no GitHub</a> <a class="btn ghost" href="https://github.com/elonext-tech">GitHub da EloNext</a></p>
+    <p class="lead">Descreva o projeto, o prazo e o que já existe. O contato é feito por uma conversa pública no GitHub da EloNext, então não inclua dados pessoais ou confidenciais.</p>
+    <p class="actions"><a class="btn primary" href="{{repo}}/issues/new">Iniciar conversa</a> <a class="btn ghost" href="https://github.com/elonext-tech">GitHub da EloNext</a></p>
   </section>
 </main>
-
-<dialog class="region" id="region" aria-labelledby="region-title">
-  <div class="region-inner">
-    <header class="region-head">
-      <p class="eyebrow" id="region-kicker"></p>
-      <button type="button" class="close" id="region-close" aria-label="Fechar">×</button>
-    </header>
-    <div class="region-body" id="region-body"></div>
-    <nav class="region-nav" aria-label="Outros departamentos">
-      <button type="button" class="chip" id="region-prev"></button>
-      <button type="button" class="chip" id="region-next"></button>
-    </nav>
-  </div>
-</dialog>
 
 <footer class="footer">
   <div class="wrap footer-inner">
     <a class="brand" href="#inicio" aria-label="EloNext, início"><img src="logo.svg" alt="" width="24" height="24"><span>EloNext</span></a>
     <p>© {{year}} EloNext Tech</p>
-    <p><a href="universo/">Universo em tela cheia</a> · <a href="privacidade.html">Privacidade</a> · <a href="{{repo}}">Código-fonte</a></p>
+    <p><a href="demonstracoes/">Demonstrações técnicas</a> · <a href="privacidade.html">Privacidade</a> · <a href="{{repo}}">Código-fonte</a></p>
   </div>
 </footer>
-<noscript><p class="noscript">Sem JavaScript, o universo 3D e as demonstrações ficam desligados. Todo o texto e as <a href="departamentos/ai/">páginas dos departamentos</a> continuam disponíveis.</p></noscript>
 </body>
 </html>

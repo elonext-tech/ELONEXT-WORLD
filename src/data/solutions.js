@@ -2,17 +2,17 @@
 export const SOLUTIONS = [
   {
     id: 'produtos', title: 'Produtos digitais',
-    text: 'Sites, PWAs e aplicativos rápidos e acessíveis, que continuam rápidos quando o produto cresce.',
+    text: 'Sites, aplicativos e sistemas web rápidos e acessíveis, prontos para crescer.',
     departments: ['design', 'frontend', 'backend', 'database', 'mobile'],
   },
   {
     id: 'experiencias', title: 'Experiências 3D e interativas',
-    text: 'Universos, apresentações e jogos que rodam no navegador, com desempenho medido em cada aparelho.',
+    text: 'Apresentações de produto, experiências interativas e jogos que rodam no navegador, leves em qualquer aparelho.',
     departments: ['graphics', 'games', 'communication'],
   },
   {
     id: 'ia', title: 'Inteligência artificial aplicada',
-    text: 'Busca, roteamento e automações com aprovação humana nas decisões que não podem ser desfeitas e sem enviar dados sem necessidade.',
+    text: 'Busca, assistentes e automações com aprovação humana nas decisões importantes e cuidado com os dados.',
     departments: ['ai', 'automation', 'data'],
   },
   {
@@ -22,16 +22,7 @@ export const SOLUTIONS = [
   },
   {
     id: 'negocio', title: 'Gestão e crescimento',
-    text: 'Ferramentas de finanças, administração, educação e marketing para acompanhar caixa, clientes, cursos e campanhas com dados.',
+    text: 'Ferramentas de finanças, gestão, educação e marketing para acompanhar o negócio com dados.',
     departments: ['finance', 'business', 'education', 'marketing'],
   },
-];
-
-/** How an engagement runs, from the first conversation to the release. */
-export const PROCESS = [
-  ['Diagnóstico', 'Entendemos o objetivo, o público, o que já existe e o que precisa ser provado.'],
-  ['Projeto', 'Definimos escopo, arquitetura, critérios de aceite e o plano de reversão antes do código.'],
-  ['Construção', 'Os agentes do departamento executam com as skills e os padrões da biblioteca EloNext.'],
-  ['Revisão independente', 'Segurança, acessibilidade e desempenho são conferidos por um revisor separado de quem construiu.'],
-  ['Publicação', 'Entrega por pipeline, com testes automatizados em navegadores reais e plano para voltar atrás se algo falhar.'],
 ];

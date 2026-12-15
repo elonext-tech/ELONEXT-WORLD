@@ -16,16 +16,17 @@ A suíte ponta a ponta serve `dist/` em `/ELONEXT-WORLD/`, o mesmo caminho do Gi
 
 | Área | Verificação |
 |---|---|
-| Navegação | Página inicial, universo em tela cheia, privacidade, 404 e páginas de departamento sem erros de console, sem requisições externas e sem variáveis de template expostas; links internos e âncoras válidos |
-| Demonstrações | Os 20 departamentos abrem pelo diálogo e pelo endereço `#regiao/<id>`; o resultado de cada demonstração marcada como validada é conferido |
-| Acessibilidade | axe-core (WCAG 2.0, 2.1 e 2.2, níveis A e AA) na página inicial, no diálogo, no universo e numa página de departamento; teclado e retorno de foco |
+| Navegação | Página inicial com as seis seções, área técnica, privacidade, 404 e páginas das áreas sem erros de console, sem requisições externas e sem variáveis de template expostas; links internos e âncoras válidos; endereços antigos redirecionados |
+| Demonstrações | As 20 demonstrações abrem pelo diálogo da área técnica e pelo endereço `#regiao/<id>`; o resultado de cada demonstração marcada como validada é conferido |
+| Logotipo 3D | Nada de 3D é baixado antes da interação; depois dela, a cena renderiza quadros não vazios e pausa fora da tela |
+| Acessibilidade | axe-core (WCAG 2.0, 2.1 e 2.2, níveis A e AA) na página inicial (com e sem 3D), na área técnica, no diálogo e numa página de área; teclado e retorno de foco |
 | Responsividade | Larguras de 320 a 1920 px sem rolagem horizontal; menu móvel; emulação de iPhone e Pixel com toque |
-| Compatibilidade | Sem WebGL, o site muda para o modo leve com o mesmo conteúdo |
+| Compatibilidade | Sem WebGL ou com movimento reduzido, a imagem estática fica no lugar do 3D, com o mesmo conteúdo |
 | Segurança | CSP estrita, nenhum script inline executável, varredura de segredos no build, `npm audit` |
 | Camada pública | Nenhum registro interno (resultados de testes, notas de qualidade, auditorias, planos) no repositório publicado nem no build |
 | PWA | Manifesto válido e recarga offline depois da primeira visita |
 
 ## Limites conhecidos
 
-- O universo 3D usa WebGL. Em aparelhos sem aceleração gráfica, o site oferece o modo leve, que tem o mesmo conteúdo.
+- O logotipo 3D usa WebGL. Sem WebGL, a página mostra a imagem estática da mesma cena.
 - As medições automáticas rodam sem GPU. Desempenho em aparelhos reais depende da placa de vídeo e do navegador.

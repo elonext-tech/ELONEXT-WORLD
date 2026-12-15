@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; frame-src 'self' about:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Demonstrações técnicas · EloNext Tech</title>
+<meta name="description" content="Demonstrações técnicas das {{departments}} áreas da EloNext Tech, executadas no navegador.">
+<link rel="canonical" href="{{site}}demonstracoes/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Demonstrações técnicas · EloNext Tech">
+<meta property="og:image" content="{{site}}og.png">
+<meta name="site-root" content="../">
+<meta name="theme-color" content="#02040a">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="module" src="/src/demos-page.js"></script>
+</head>
+<body class="page">
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="topbar">
+  <a class="brand" href="../"><img src="../logo.svg" alt="" width="28" height="28"><span>EloNext</span></a>
+  <nav aria-label="Navegação"><a href="../#areas">Áreas de atuação</a><a href="../#projetos">Projetos</a><a href="../#contato">Contato</a></nav>
+</header>
+
+<main id="conteudo" class="wrap demos-page">
+  <header class="section-head">
+    <p class="eyebrow">Área técnica</p>
+    <h1>Demonstrações</h1>
+    <p class="lead">Uma demonstração por área, executada no seu navegador. Quando usa dados de exemplo, isso aparece na tela.</p>
+  </header>
+  <ol class="demo-list">
+<!--@demolist-->
+  </ol>
+</main>
+
+<dialog class="region" id="region" aria-labelledby="region-title">
+  <div class="region-inner">
+    <header class="region-head">
+      <p class="eyebrow" id="region-kicker"></p>
+      <button type="button" class="close" id="region-close" aria-label="Fechar">×</button>
+    </header>
+    <div class="region-body" id="region-body"></div>
+    <nav class="region-nav" aria-label="Outras demonstrações">
+      <button type="button" class="chip" id="region-prev"></button>
+      <button type="button" class="chip" id="region-next"></button>
+    </nav>
+  </div>
+</dialog>
+
+<footer class="footer wrap"><span>© {{year}} EloNext Tech</span><a href="../privacidade.html">Privacidade</a></footer>
+<noscript><p class="noscript">As demonstrações precisam de JavaScript. As <a href="../#areas">áreas de atuação</a> funcionam sem ele.</p></noscript>
+</body>
+</html>

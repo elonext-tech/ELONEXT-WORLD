@@ -1,5 +1,5 @@
 /**
- * Department detail used by the home page dialog and the full-screen universe:
+ * Department detail used by the demonstrations page dialog:
  * description, live demo, capabilities, team, skills and public links.
  */
 import { REGIONS } from '../data/regions.js';
@@ -41,7 +41,6 @@ export function renderDepartment(root, id, { webgl = true, base = './', titleId 
   let alive = true;
   const demoBox = h('div', { class: 'demo', 'aria-busy': 'true' }, h('p', { class: 'muted', text: 'Carregando a demonstração…' }));
   root.replaceChildren(
-    h('p', { class: 'kicker', text: r.place }),
     h('h2', { class: 'dep-title', id: titleId, tabindex: '-1', text: r.name }),
     h('p', { class: 'dep-pitch', text: r.pitch }),
     h('ul', { class: 'statuses' }, statusesOf(id).map((k) => h('li', { title: STATUS[k].text }, h('span', { class: `status ${STATUS[k].cls}`, text: STATUS[k].label }), k === 'simulation' ? h('span', { class: 'status-text', text: STATUS[k].text }) : null))),
@@ -67,13 +66,4 @@ export function renderDepartment(root, id, { webgl = true, base = './', titleId 
   return () => { alive = false; cleanup?.(); cleanup = null; };
 }
 
-export function hasWebGL() {
-  try {
-    const c = document.createElement('canvas');
-    const gl = c.getContext('webgl2') || c.getContext('webgl');
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return !!gl;
-  } catch { return false; }
-}
-
-export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export { hasWebGL, prefersReducedMotion } from '../lib/env.js';

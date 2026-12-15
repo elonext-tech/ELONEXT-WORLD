@@ -2,6 +2,24 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [3.0.0] - 2026-12-15
+
+### Alterado
+- Página inicial simplificada para seis seções: Início, Sobre a EloNext, Soluções, Áreas de atuação, Projetos e Contato. Textos reescritos em linguagem institucional.
+- O único elemento 3D é o logotipo em vidro, agora com refração real. A página abre com uma imagem da mesma cena (versões para computador e celular) e a cena só é carregada depois da primeira interação, em aparelhos com WebGL e sem movimento reduzido.
+- Projetos com nome, imagem, descrição curta e um botão, sob o título "Projetos e soluções".
+- As 20 áreas aparecem como índice simples, com link para a página de cada uma. As páginas das áreas ficaram mais curtas: descrição, capacidades e demonstração.
+- O CSS e o código das demonstrações só são baixados na área técnica; o service worker guarda só os arquivos da página inicial.
+
+### Adicionado
+- Área técnica em `/demonstracoes/` com as 20 demonstrações, que saíram da página comercial.
+- Redirecionamentos de `/universo/`, `/conceito-a/`, `/conceito-b/` e dos endereços `#regiao/<id>`.
+- Testes ponta a ponta para a nova estrutura: seis seções, projetos sem a estrutura antiga, área técnica, redirecionamentos, nenhum 3D antes da interação e orçamento de tamanho da primeira visita.
+
+### Removido
+- Universo 3D navegável, conceitos A e B, cristais e demais estruturas geométricas, processo de trabalho, diferenciais, botão de modo leve e a dependência `gsap`.
+- Imagens de teste antigas (`public/portfolio`) e renderizações do universo.
+
 ## [2.0.0] - 2026-12-15
 
 ### Alterado
