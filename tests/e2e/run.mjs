@@ -99,9 +99,18 @@ async function suite(browserName) {
     const page = await newPage(browser);
     await page.goto(SITE + '?semintro', { waitUntil: 'load' });
     await page.waitForTimeout(2500);
-    assert((await page.title()).includes('EloNext World'), 'title');
+    assert((await page.title()).includes('EloNext'), 'title');
     assert(await page.locator('h1').isVisible(), 'h1 visible');
     assert((await page.locator('.dept').count()) === 20, 'expected 20 department cards');
+    assert((await page.locator('.solution').count()) === 5, 'expected 5 solution lines');
+    assert((await page.locator('.case').count()) === 4, 'expected 4 projects');
+    for (const c of await page.locator('.case').all()) {
+      const t = (await c.textContent()) || '';
+      for (const k of ['Problema', 'Objetivo', 'Solução', 'Tecnologia', 'Resultado']) assert(t.includes(k), `project without ${k}`);
+    }
+    assert((await page.locator('.atlas-item').count()) === 21, 'atlas should list the core and 20 departments');
+    const html = await page.content();
+    assert(!/\{\{\s*[a-z_]+\s*\}\}/.test(html), 'template variable exposed');
     assert(!page.errors.length, page.errors.join('\n'));
     assert(!page.external.length, `external requests: ${page.external.join(', ')}`);
     const mode = await page.evaluate(() => document.documentElement.dataset.mode);
@@ -112,7 +121,7 @@ async function suite(browserName) {
 
   await test('all internal links resolve', async () => {
     const page = await newPage(browser);
-    const pages = ['', 'privacidade.html', 'conceito-a/', 'conceito-b/', ...IDS.map((i) => `departamentos/${i}/`)];
+    const pages = ['', 'privacidade.html', 'universo/', 'conceito-a/', 'conceito-b/', ...IDS.map((i) => `departamentos/${i}/`)];
     const seen = new Set();
     for (const p of pages) {
       const res = await page.goto(SITE + p + (p ? '' : '?semintro'));
@@ -233,10 +242,7 @@ async function suite(browserName) {
     assert(await page.evaluate(() => document.activeElement.classList.contains('skip')), 'first Tab should reach the skip link');
     await page.keyboard.press('Enter');
     assert(page.url().endsWith('#conteudo'), 'skip link did not move to main');
-    const labels = await page.locator('.region-label').count();
-    const lite = await page.evaluate(() => document.documentElement.dataset.mode === 'lite');
-    if (!lite) assert(labels === 20, `expected 20 region labels, got ${labels}`);
-    const b = page.locator('.demo-item[data-open="finance"]');
+    const b = page.locator('.dept-open[data-open="finance"]');
     await b.focus();
     await page.keyboard.press('Enter');
     await page.waitForSelector('#region[open]');
@@ -244,10 +250,10 @@ async function suite(browserName) {
     await page.context().close();
   });
 
-  for (const [w, h] of [[360, 740], [768, 1024], [1440, 900]]) {
+  for (const [w, h] of [[320, 640], [360, 740], [390, 844], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]]) {
     await test(`responsive ${w}×${h}: no horizontal overflow`, async () => {
       const page = await newPage(browser, { viewport: { width: w, height: h }, hasTouch: w < 800, isMobile: isChromium && w < 800 });
-      for (const p of ['?semintro', 'privacidade.html', 'departamentos/graphics/']) {
+      for (const p of ['?semintro', 'universo/?modo=leve', 'privacidade.html', 'departamentos/graphics/']) {
         await page.goto(SITE + p);
         await page.waitForTimeout(400);
         const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -284,6 +290,9 @@ async function suite(browserName) {
     await axe(page, 'region-dialog');
     await page.goto(SITE + 'privacidade.html');
     await axe(page, 'privacy');
+    await page.goto(SITE + 'universo/');
+    await page.waitForFunction(() => document.documentElement.classList.contains('scene-ready') || document.documentElement.dataset.mode === 'leve', null, { timeout: 30000 });
+    await axe(page, 'universe-page');
     await page.goto(SITE + 'departamentos/security/');
     await axe(page, 'department-page');
     await page.context().close();
@@ -293,9 +302,13 @@ async function suite(browserName) {
     const page = await newPage(browser);
     await page.goto(SITE + '?modo=leve');
     assert(await page.evaluate(() => document.documentElement.dataset.mode) === 'lite', 'lite mode not applied');
-    assert((await page.locator('.lite-node').count()) === 20, 'lite map should list 20 regions');
-    assert(!(await page.locator('#world').isVisible()), 'canvas should be hidden in lite mode');
-    await page.locator('.lite-node[data-open="graphics"]').click();
+    assert((await page.locator('.atlas-item').count()) === 21, 'lite mode should keep the 21 destinations');
+    assert((await page.locator('.dept').count()) === 20, 'lite mode should keep the 20 departments');
+    assert(!(await page.locator('#universe-canvas').isVisible()), 'universe canvas should be hidden in lite mode');
+    assert(!(await page.locator('#hero-canvas').isVisible()), 'hero canvas should be hidden in lite mode');
+    const atlas = page.locator('.atlas-item[data-go="graphics"]');
+    await atlas.scrollIntoViewIfNeeded();
+    await atlas.click();
     await page.waitForSelector('#region .demo .note');
     await shot(page, 'lite');
     await page.context().close();
@@ -310,7 +323,7 @@ async function suite(browserName) {
 
   await test('security: CSP on every page, no inline scripts, no secrets in the build', async () => {
     const page = await newPage(browser);
-    for (const p of ['', 'privacidade.html', 'departamentos/ai/', '404.html', 'conceito-a/', 'conceito-b/']) {
+    for (const p of ['', 'privacidade.html', 'departamentos/ai/', '404.html', 'universo/', 'conceito-a/', 'conceito-b/']) {
       await page.goto(SITE + p + (p ? '' : '?semintro'));
       const csp = await page.$eval('meta[http-equiv="Content-Security-Policy"]', (m) => m.content).catch(() => '');
       assert(/script-src 'self'(;|$)/.test(csp) && csp.includes("object-src 'none'"), `${p || 'home'}: strict script-src missing`);
@@ -331,19 +344,27 @@ async function suite(browserName) {
     await page.goto(SITE + '?semintro&modo=3d');
     const lite = await page.evaluate(() => document.documentElement.dataset.mode === 'lite');
     if (lite) { metrics[`graphics_${browserName}`] = 'WebGL unavailable in this browser build: lite mode verified instead'; return; }
-    await page.waitForFunction(() => window.__world, null, { timeout: 20000 });
+    // The hero mark loads after the page is idle; the universe loads when it nears the viewport.
+    await page.waitForFunction(() => window.__hero, null, { timeout: 30000 });
     await page.waitForTimeout(1500);
-    const buf = await page.screenshot({ type: 'png' });
-    assert(buf.length > 60000, `screenshot suspiciously small (${buf.length} bytes): blank frame?`);
+    const hero = await page.screenshot({ type: 'png' });
+    assert(hero.length > 60000, `hero frame suspiciously small (${hero.length} bytes): blank frame?`);
+    metrics[`hero_${browserName}`] = await page.evaluate(() => window.__hero.info?.() ?? null);
+    await page.evaluate(() => document.getElementById('universe-stage').scrollIntoView({ block: 'center' }));
+    await page.waitForFunction(() => window.__world, null, { timeout: 30000 });
+    await page.waitForTimeout(1500);
+    const buf = await page.locator('#universe-stage').screenshot({ type: 'png' });
+    assert(buf.length > 40000, `universe frame suspiciously small (${buf.length} bytes): blank frame?`);
     const info = await page.evaluate(() => window.__world.info());
     metrics[`world_${browserName}`] = info;
     assert(info.calls > 20 && info.triangles > 1000, `render info too low: ${JSON.stringify(info)}`);
+    assert(info.skills === 400 && info.agents === 60 && info.profiles === 40, `universe counts: ${JSON.stringify(info)}`);
     await shot(page, 'world');
     await page.context().close();
   });
 
   /* ---------- concept previews ---------- */
-  const CONCEPTS = { a: 'conceito-a/', b: 'conceito-b/' };
+  const CONCEPTS = { a: 'conceito-a/', b: 'conceito-b/', u: 'universo/' };
   const sceneReady = (page) => page.waitForFunction(() => document.documentElement.classList.contains('scene-ready') || document.documentElement.dataset.mode === 'leve', null, { timeout: 30000 });
 
   for (const [key, path] of Object.entries(CONCEPTS)) {
@@ -357,13 +378,13 @@ async function suite(browserName) {
       await sceneReady(page);
       const mode = await page.evaluate(() => document.documentElement.dataset.mode);
       assert(await page.locator('h1').isVisible(), 'h1 visible');
-      if (key === 'a') assert((await page.locator('.atlas-item').count()) === 21, 'atlas should list the core and 20 departments');
+      if (key !== 'b') assert((await page.locator('.atlas-item').count()) === 21, 'atlas should list the core and 20 departments');
       if (key === 'b') assert((await page.locator('.chapter').count()) === 20, 'expected 20 chapters');
       const m = { mode, load_ms: load, transfer_kb: Math.round(bytes / 1024) };
       if (mode === '3d') {
         await page.waitForTimeout(1500);
         const info = await page.evaluate(() => window.__concept.info());
-        if (key === 'a') assert(info.skills === 400 && info.agents === 60 && info.profiles === 40, `universe counts: ${JSON.stringify(info)}`);
+        if (key !== 'b') assert(info.skills === 400 && info.agents === 60 && info.profiles === 40, `universe counts: ${JSON.stringify(info)}`);
         const fps = await page.evaluate(() => new Promise((res) => { let n = 0; const t = performance.now(); const f = () => { n++; if (performance.now() - t < 3000) requestAnimationFrame(f); else res(n / ((performance.now() - t) / 1000)); }; requestAnimationFrame(f); }));
         const heap = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
         Object.assign(m, { fps: Math.round(fps * 10) / 10, heap_mb: heap ? Math.round(heap / 1048576) : null, draw_calls: info.calls, triangles: info.triangles, geometries: info.geometries, dpr: info.dpr, tier: info.tier });
@@ -460,8 +481,8 @@ async function suite(browserName) {
       await p2.goto(SITE + path);
       assert(await p2.evaluate(() => document.documentElement.dataset.mode) === 'leve', `${path}: no-WebGL should switch to the light mode`);
       assert(await p2.locator('h1').isVisible(), `${path}: heading hidden without WebGL`);
+      if (path === CONCEPTS.b) assert(await p2.locator('.chapter h3').first().isVisible(), 'chapters visible without WebGL');
     }
-    assert(await p2.locator('.chapter h3').first().isVisible(), 'chapters visible without WebGL');
     assert(!p2.errors.length, p2.errors.join('\n'));
     await p2.context().close();
   });
@@ -469,6 +490,8 @@ async function suite(browserName) {
   await test('performance: load time, transfer size, frame rate and memory', async () => {
     const page = await newPage(browser);
     await page.goto(SITE + '?semintro&modo=3d', { waitUntil: 'load' });
+    await page.evaluate(() => document.getElementById('universe-stage').scrollIntoView({ block: 'center' }));
+    await page.waitForFunction(() => window.__world || document.documentElement.dataset.mode === 'lite', null, { timeout: 30000 });
     const nav = await page.evaluate(() => { const n = performance.getEntriesByType('navigation')[0]; return { dcl: Math.round(n.domContentLoadedEventEnd), load: Math.round(n.loadEventEnd) }; });
     await page.waitForTimeout(2500);
     const res = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => ({ n: r.name.split('/').pop(), t: r.initiatorType, size: r.encodedBodySize || r.transferSize || 0 })));
@@ -529,7 +552,7 @@ async function suite(browserName) {
       await page.waitForTimeout(500);
       await ctx.setOffline(true);
       await page.reload();
-      assert((await page.locator('h1').innerText()).includes('universo'), 'offline reload failed');
+      assert((await page.locator('h1').innerText()).includes('Software'), 'offline reload failed');
       await ctx.close();
     });
 

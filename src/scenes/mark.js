@@ -87,7 +87,11 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
         vec2 p = vUv - vec2(0.62 + uShift, 0.36);
         float pool = exp(-dot(p, p) * 9.0);
         float top = exp(-pow((vUv.y - 0.95) * 5.0, 2.0)) * 0.08;
-        vec3 c = vec3(0.0006, 0.0009, 0.0024) + vec3(0.006, 0.018, 0.09) * pool + vec3(0.03, 0.035, 0.05) * top;
+        // Two soft studio strips behind the mark: the glass refracts them into crisp highlights.
+        float s1 = exp(-pow((vUv.x - 0.565 - uShift - (vUv.y - 0.5) * 0.18) * 38.0, 2.0)) * smoothstep(0.15, 0.55, vUv.y) * smoothstep(0.95, 0.6, vUv.y);
+        float s2 = exp(-pow((vUv.x - 0.615 - uShift - (vUv.y - 0.5) * 0.18) * 60.0, 2.0)) * smoothstep(0.2, 0.6, vUv.y) * smoothstep(0.9, 0.62, vUv.y);
+        vec3 c = vec3(0.0006, 0.0009, 0.0024) + vec3(0.006, 0.018, 0.09) * pool + vec3(0.03, 0.035, 0.05) * top
+          + vec3(0.12, 0.18, 0.42) * s1 + vec3(0.55, 0.6, 0.7) * s2;
         gl_FragColor = vec4(c, 1.0);
       }`,
   });
@@ -147,8 +151,8 @@ export function createScene({ canvas, count = 20, tier = 'high', reducedMotion =
     const markY = chapter === 'contact' ? (compact ? 2.6 : 2.2) : compact ? 2.05 : 0;
     mark.position.x = mix(mark.position.x, markX, reducedMotion ? 1 : 0.08);
     mark.position.y = mix(mark.position.y, markY, reducedMotion ? 1 : 0.08);
-    mark.rotation.y = -0.62 + Math.sin(idle * 2) * 0.22 + state.pointerX * 0.15 * motion;
-    mark.rotation.x = 0.3 + state.pointerY * 0.08 * motion;
+    mark.rotation.y = -0.42 + Math.sin(idle * 2) * 0.2 + state.pointerX * 0.15 * motion;
+    mark.rotation.x = 0.14 + state.pointerY * 0.08 * motion;
     bars.forEach((b, i) => {
       b.position.z = (i - 1) * open * 1.4;
       b.position.x = (i - 1) * open * -0.6;

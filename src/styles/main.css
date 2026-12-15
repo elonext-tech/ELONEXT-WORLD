@@ -285,3 +285,12 @@ p { margin: 0 0 1em; }
   body { background: #fff; color: #000; }
 }
 #region-title:focus { outline: none; }
+
+/* About and technologies */
+.about-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 56px; align-items: start; }
+.about-text p { margin: 0 0 18px; color: var(--muted); font-size: 1.08rem; line-height: 1.65; max-width: 60ch; }
+.about-text p:first-child { color: var(--ink); }
+.stack-list h3 { margin: 0 0 14px; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.tech { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.tech li { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 0.86rem; color: var(--ink); }
+@media (max-width: 860px) { .about-grid { grid-template-columns: 1fr; gap: 28px; } }

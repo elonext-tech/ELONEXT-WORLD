@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; frame-src 'self' about:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Conceito B · EloNext Cinematic Experience</title>
+<meta name="description" content="Prévia de design: a EloNext Tech apresentada em rolagem cinematográfica, com os 20 departamentos, {{own_skills}} skills e {{agents}} agentes do AI-LABS.">
+<meta name="robots" content="noindex">
+<meta name="site-root" content="../">
+<meta name="theme-color" content="#02040a">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="module" src="/src/previews/b/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<canvas class="stage" id="stage" aria-hidden="true"></canvas>
+<div class="poster" aria-hidden="true"><img src="../logo.svg" alt="" width="320" height="320"></div>
+
+<header class="bar">
+  <a class="brand" href="../" aria-label="EloNext World, versão atual"><img src="../logo.svg" alt="" width="26" height="26"><span>EloNext</span></a>
+  <span class="preview-tag">Conceito B · prévia</span>
+  <nav aria-label="Prévias">
+    <a href="../">Versão atual</a>
+    <a href="../conceito-a/">Conceito A</a>
+  </nav>
+</header>
+<nav class="progress" aria-label="Capítulos">
+  <a href="#inicio" data-ch="hero">Início</a>
+  <a href="#laboratorio" data-ch="lab">AI-LABS</a>
+  <a href="#departamentos" data-ch="departments">Departamentos</a>
+  <a href="#projetos" data-ch="portfolio">Projetos</a>
+  <a href="#contato" data-ch="contact">Contato</a>
+</nav>
+
+<main id="conteudo">
+  <section class="scene hero" id="inicio" data-chapter="hero" aria-labelledby="hero-title">
+    <div class="copy">
+      <p class="eyebrow reveal">EloNext Tech</p>
+      <h1 id="hero-title" class="reveal">Engenharia com método.<br><span>Do laboratório ao produto.</span></h1>
+      <p class="lead reveal">Vinte departamentos trabalham sobre a mesma base: {{own_skills}} skills próprias e {{agents}} agentes revisados do EloNext AI-LABS. Role para atravessar a estrutura.</p>
+      <p class="reveal"><a class="btn" href="#departamentos">Ver os departamentos</a> <a class="btn ghost" href="#laboratorio">Como trabalhamos</a></p>
+    </div>
+    <p class="scroll-cue" aria-hidden="true">Role</p>
+  </section>
+
+  <section class="scene lab" id="laboratorio" data-chapter="lab" aria-labelledby="lab-title">
+    <div class="copy">
+      <p class="eyebrow reveal">O núcleo · EloNext AI-LABS</p>
+      <h2 id="lab-title" class="reveal">Uma biblioteca auditada que organiza todo o trabalho.</h2>
+      <p class="lead reveal">Cada tarefa passa por um orquestrador mestre e seis funções centrais. Quem executa nunca aprova o próprio trabalho: cada departamento tem planejador, executor e auditor.</p>
+      <dl class="figures">
+        <div class="reveal"><dt>{{own_skills}}</dt><dd>skills próprias</dd></div>
+        <div class="reveal"><dt>{{agents}}</dt><dd>agentes permanentes</dd></div>
+        <div class="reveal"><dt>{{temporary_profiles}}</dt><dd>perfis temporários</dd></div>
+        <div class="reveal"><dt>{{departments}}</dt><dd>departamentos</dd></div>
+      </dl>
+      <p class="source reveal">Contagens lidas do catálogo do AI-LABS no commit <a href="{{commit_url}}"><code>{{commit}}</code></a> ({{labs_date}}).</p>
+    </div>
+  </section>
+
+  <section class="scene departments" id="departamentos" data-chapter="departments" aria-labelledby="dep-title">
+    <div class="copy narrow">
+      <p class="eyebrow">Departamentos</p>
+      <h2 id="dep-title">Vinte especialidades, uma só régua de qualidade.</h2>
+      <p class="lead">Cada departamento traz capacidades, equipe, skills e uma demonstração que roda no seu navegador.</p>
+    </div>
+    <div class="chapters">
+<!--@chapters-->
+    </div>
+  </section>
+
+  <section class="scene portfolio" id="projetos" data-chapter="portfolio" aria-labelledby="port-title">
+    <div class="copy narrow">
+      <p class="eyebrow">Projetos</p>
+      <h2 id="port-title">O que já está publicado.</h2>
+      <p class="lead">Capturas do próprio EloNext World e do portal do AI-LABS. Sem clientes fictícios.</p>
+    </div>
+    <ul class="works">
+      <li><a class="work" href="../"><img src="../portfolio/universo.jpg" alt="Universo 3D do EloNext World com o núcleo e as 20 regiões" loading="lazy" width="1280" height="800"><span><strong>EloNext World</strong>Universo 3D com 20 demonstrações</span></a></li>
+      <li><a class="work" href="../#regiao/ai"><img src="../portfolio/regiao-ai.jpg" alt="Roteador de skills indicando departamentos para uma tarefa" loading="lazy" width="1280" height="800"><span><strong>Roteador de skills</strong>Busca BM25 sobre as {{own_skills}} skills</span></a></li>
+      <li><a class="work" href="../#regiao/graphics"><img src="../portfolio/regiao-graphics.jpg" alt="Painel da região de gráficos 3D com material PBR" loading="lazy" width="1280" height="800"><span><strong>Materiais PBR</strong>Laboratório de gráficos em tempo real</span></a></li>
+      <li><a class="work" href="{{labs_url}}"><img src="../portfolio/regiao-finance.jpg" alt="Calculadora de VPL, TIR e comparação Price e SAC" loading="lazy" width="1280" height="800"><span><strong>EloNext AI-LABS</strong>Biblioteca de skills e agentes</span></a></li>
+    </ul>
+  </section>
+
+  <section class="scene contact" id="contato" data-chapter="contact" aria-labelledby="contact-title">
+    <div class="copy center">
+      <p class="eyebrow">EloNext Tech</p>
+      <h2 id="contact-title">Vamos construir com evidência.</h2>
+      <p class="lead">O código deste site e da biblioteca é público. Confira, teste e converse com a gente pelo GitHub.</p>
+      <p><a class="btn" href="https://github.com/elonext-tech">GitHub da EloNext</a> <a class="btn ghost" href="{{repo}}">Código deste site</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><span>Desenvolvido por EloNext · prévia de design, não substitui a versão atual</span><a href="../privacidade.html">Privacidade</a></footer>
+
+<dialog class="panel" id="panel" aria-label="Departamento">
+  <div class="panel-scroll">
+    <button type="button" class="panel-close" id="panel-close" aria-label="Fechar">×</button>
+    <div id="panel-body"></div>
+  </div>
+</dialog>
+</body>
+</html>

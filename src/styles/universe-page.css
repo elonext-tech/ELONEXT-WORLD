@@ -15,6 +15,7 @@ body { overflow: hidden; }
 .bar > * { pointer-events: auto; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; }
 .bar nav { margin-left: auto; display: flex; gap: 18px; font-size: 0.9rem; }
+.preview-tag { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); font-size: 0.75rem; letter-spacing: 0.04em; }
 .bar nav a { color: var(--muted); text-decoration: none; padding: 10px 0; }
 .bar nav a:hover { color: var(--ink); }
 .quality select { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(8, 12, 24, 0.8); color: var(--ink); font: inherit; font-size: 0.85rem; }

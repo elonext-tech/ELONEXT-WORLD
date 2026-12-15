@@ -25,21 +25,31 @@ function emblemGeometry(shape) {
   const at = (g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { g.rotateX(rx); g.rotateY(ry); g.rotateZ(rz); g.translate(x, y, z); return g; };
   const merge = (parts) => mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)));
   switch (shape) {
-    case 'icosa': return new G.IcosahedronGeometry(0.72, 0);
-    case 'box': return at(new G.BoxGeometry(0.9, 0.9, 0.9), 0, 0, 0, 0.6, 0.6, 0);
-    case 'octa': return new G.OctahedronGeometry(0.85, 0);
+    // Processing core: a faceted core inside two crossed orbit rings.
+    case 'icosa': return merge([new G.IcosahedronGeometry(0.5, 0), at(new G.TorusGeometry(0.78, 0.035, 8, 64), 0, 0, 0, Math.PI / 2.3), at(new G.TorusGeometry(0.78, 0.035, 8, 64), 0, 0, 0, Math.PI / 2.3, 0, Math.PI / 2.2)]);
+    // Modular architecture: interlocking modules of different sizes.
+    case 'box': return merge([at(new G.BoxGeometry(0.55, 0.55, 0.55), -0.28, -0.28, 0), at(new G.BoxGeometry(0.42, 0.42, 0.42), 0.3, -0.34, 0.1), at(new G.BoxGeometry(0.48, 0.48, 0.48), 0.05, 0.25, -0.05, 0, 0.5), at(new G.BoxGeometry(0.26, 0.26, 0.26), 0.42, 0.22, 0.2)]);
+    // Interfaces: three screens in an arc, the middle one forward.
+    case 'octa': return merge([at(new G.BoxGeometry(0.62, 0.9, 0.04), 0, 0, 0.08), at(new G.BoxGeometry(0.5, 0.74, 0.04), -0.6, -0.04, -0.12, 0, 0.55), at(new G.BoxGeometry(0.5, 0.74, 0.04), 0.6, -0.04, -0.12, 0, -0.55)]);
     case 'dodeca': return new G.DodecahedronGeometry(0.75, 0);
-    case 'torus': return at(new G.TorusGeometry(0.55, 0.18, 20, 64), 0, 0, 0, Math.PI / 2.4);
+    // Visual studio: a lens ring around a sphere.
+    case 'torus': return merge([at(new G.TorusGeometry(0.6, 0.1, 20, 64), 0, 0, 0, Math.PI / 2.4), new G.SphereGeometry(0.3, 32, 20)]);
     case 'knot': return new G.TorusKnotGeometry(0.42, 0.13, 120, 14);
-    case 'cylinder': return new G.CylinderGeometry(0.5, 0.5, 1, 40);
-    case 'capsule': return at(new G.CapsuleGeometry(0.3, 0.7, 8, 20), 0, 0, 0, 0, 0, 0.5);
-    case 'prism': return new G.CylinderGeometry(0.7, 0.7, 1.1, 3);
+    // Systems infrastructure: a server rack of four units.
+    case 'cylinder': { const parts = []; for (let i = 0; i < 4; i++) parts.push(at(new G.BoxGeometry(0.9, 0.2, 0.6), 0, -0.36 + i * 0.25)); parts.push(at(new G.BoxGeometry(0.05, 1.05, 0.05), -0.47, 0, 0.3), at(new G.BoxGeometry(0.05, 1.05, 0.05), 0.47, 0, 0.3)); return merge(parts); }
+    // Devices: a phone in front of a tablet.
+    case 'capsule': return merge([at(new G.BoxGeometry(0.42, 0.84, 0.05), 0.22, -0.06, 0.12, 0, -0.2), at(new G.BoxGeometry(0.78, 1.0, 0.05), -0.2, 0.06, -0.12, 0, 0.25)]);
+    // Test laboratory: a flask.
+    case 'prism': return merge([at(new G.ConeGeometry(0.55, 0.8, 32, 1, true), 0, -0.2), at(new G.CylinderGeometry(0.15, 0.15, 0.5, 24, 1, true), 0, 0.42), at(new G.CylinderGeometry(0.55, 0.55, 0.04, 32), 0, -0.6)]);
     case 'tower': return new G.CylinderGeometry(0.22, 0.5, 1.5, 6);
-    case 'coin': return at(new G.CylinderGeometry(0.66, 0.66, 0.16, 48), 0, 0, 0, Math.PI / 2);
+    // Financial intelligence: stacks of coins rising.
+    case 'coin': { const parts = []; [2, 3, 5].forEach((n, x) => { for (let y = 0; y < n; y++) parts.push(at(new G.CylinderGeometry(0.22, 0.22, 0.09, 32), (x - 1) * 0.5, -0.45 + y * 0.11)); }); return merge(parts); }
     case 'cloud': return merge([at(new G.SphereGeometry(0.42, 24, 16), -0.35), at(new G.SphereGeometry(0.5, 24, 16), 0.1, 0.12), at(new G.SphereGeometry(0.36, 24, 16), 0.5, -0.05)]);
     case 'bars': return merge([at(new G.BoxGeometry(0.26, 0.6, 0.26), -0.38, -0.3), at(new G.BoxGeometry(0.26, 1, 0.26), 0, -0.1), at(new G.BoxGeometry(0.26, 1.4, 0.26), 0.38, 0.1)]);
-    case 'stack': return merge([at(new G.BoxGeometry(1, 0.18, 0.7), 0, -0.3), at(new G.BoxGeometry(1, 0.18, 0.7), 0.12, 0, 0, 0, 0.3), at(new G.BoxGeometry(1, 0.18, 0.7), 0.24, 0.3, 0, 0, 0.6)]);
-    case 'grid': { const parts = []; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) parts.push(at(new G.BoxGeometry(0.26, 0.26, 0.26), x * 0.34, y * 0.34)); return merge(parts); }
+    // Information store: three stacked disks.
+    case 'stack': return merge([0, 1, 2].map((i) => at(new G.CylinderGeometry(0.55, 0.55, 0.24, 48), 0, -0.32 + i * 0.32)));
+    // Planning board: three columns with different amounts of work.
+    case 'grid': { const parts = []; [3, 2, 1].forEach((n, x) => { for (let y = 0; y < n; y++) parts.push(at(new G.BoxGeometry(0.3, 0.2, 0.05), (x - 1) * 0.38, 0.32 - y * 0.26)); }); parts.push(at(new G.BoxGeometry(1.2, 0.9, 0.02), 0, 0.06, -0.06)); return merge(parts); }
     case 'rings': return merge([new G.TorusGeometry(0.6, 0.06, 12, 64), at(new G.TorusGeometry(0.6, 0.06, 12, 64), 0, 0, 0, Math.PI / 2), at(new G.TorusGeometry(0.6, 0.06, 12, 64), 0, 0, 0, 0, Math.PI / 2)]);
     case 'gear': { const parts = [at(new G.CylinderGeometry(0.5, 0.5, 0.24, 36), 0, 0, 0, Math.PI / 2)]; for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; parts.push(at(new G.BoxGeometry(0.18, 0.2, 0.24), Math.cos(a) * 0.58, Math.sin(a) * 0.58, 0, 0, 0, a)); } return merge(parts); }
     case 'shield': { const sh = new G.Shape(); sh.moveTo(0, 0.7); sh.quadraticCurveTo(0.55, 0.62, 0.6, 0.45); sh.quadraticCurveTo(0.55, -0.3, 0, -0.75); sh.quadraticCurveTo(-0.55, -0.3, -0.6, 0.45); sh.quadraticCurveTo(-0.55, 0.62, 0, 0.7); const g = new G.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 3 }); g.translate(0, 0, -0.1); return g; }
@@ -131,10 +141,13 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
   const coreGroup = new THREE.Group();
   const shell = new THREE.Mesh(track(new THREE.IcosahedronGeometry(2.6, 1)), track(new THREE.MeshPhysicalMaterial({
     color: 0xeef4ff, roughness: 0.05, metalness: 0, transmission: tier === 'high' ? 1 : 0, transparent: tier !== 'high', opacity: tier === 'high' ? 1 : 0.35,
-    thickness: 1.2, ior: 1.45, clearcoat: 1, flatShading: true, envMapIntensity: 1.3,
+    thickness: 0.5, ior: 1.4, clearcoat: 1, flatShading: true, envMapIntensity: 2.2, emissive: 0x16306e, emissiveIntensity: 0.35,
+    attenuationColor: new THREE.Color(0xa9c4ff), attenuationDistance: 3, specularIntensity: 1,
   })));
   shell.userData.pick = 'core';
   const heart = new THREE.Mesh(track(new THREE.IcosahedronGeometry(1.1, 3)), track(new THREE.MeshStandardMaterial({ color: 0x2f6bff, emissive: 0x2f6bff, emissiveIntensity: 1.6, roughness: 0.3 })));
+  const facets = new THREE.LineSegments(track(new THREE.EdgesGeometry(shell.geometry)), track(new THREE.LineBasicMaterial({ color: 0x9fbcff, transparent: true, opacity: 0.35 })));
+  shell.add(facets);
   coreGroup.add(shell, heart);
   const satGeo = track(new THREE.OctahedronGeometry(0.32, 0));
   const satMat = track(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.1, clearcoat: 1, emissive: 0x9fbcff, emissiveIntensity: 0.25 }));
@@ -182,7 +195,8 @@ export function createUniverse({ canvas, departments, tier = 'high', reducedMoti
       emissive: hue, emissiveIntensity: 0.4, envMapIntensity: 1.5, iridescence: tier === 'high' ? 0.25 : 0,
     }));
     const emblem = new THREE.Mesh(track(emblemGeometry(d.shape)), emblemMat);
-    emblem.position.y = 3.75;
+    emblem.position.y = 3.95;
+    emblem.scale.setScalar(1.35);
     emblem.userData.pick = d.id;
     emblems.push(emblem);
     const edgeMat = track(new THREE.MeshBasicMaterial({ color: hue, transparent: true, opacity: 0.55 }));
