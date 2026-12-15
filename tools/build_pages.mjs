@@ -5,6 +5,8 @@
 import { mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { regions, departmentPage, SITE, labs, pkg } from './templates.mjs';
 
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
 const dist = new URL('../dist/', import.meta.url);
 const css = readdirSync(new URL('assets/', dist)).find((f) => /^main-.*\.css$/.test(f) || /^index-.*\.css$/.test(f));
 if (!css) throw new Error('main stylesheet not found in dist/assets');
@@ -13,11 +15,11 @@ const head = ({ title, description, path }) => `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>${title}</title>
-<meta name="description" content="${description.replace(/"/g, '&quot;')}">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${SITE}${path}">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="${title}"><meta property="og:description" content="${description.replace(/"/g, '&quot;')}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${SITE}${path}"><meta property="og:image" content="${SITE}og.png">
 <meta name="theme-color" content="#03050b">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">

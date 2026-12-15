@@ -1,15 +1,17 @@
-import { h, fitCanvas, css } from '../ui/dom.js';
+import { h, fitCanvas, css, storage } from '../ui/dom.js';
 import { rng } from '../lib/rng.js';
 
 const STEP = 1000 / 60;
 
 export function mount(root) {
   const canvas = h('canvas', { class: 'game', tabindex: 0, role: 'application', 'aria-label': 'Jogo Órbita. Setas ou A e D para girar, toque nas metades da tela, P ou Espaço para pausar.' });
-  const hud = h('p', { class: 'hud', 'aria-live': 'polite' });
+  const hud = h('p', { class: 'hud' });
+  const announce = h('p', { class: 'sr-only', 'aria-live': 'polite' });
   const btn = h('button', { type: 'button', class: 'btn', text: 'Iniciar' });
   const slow = h('input', { type: 'checkbox' });
   let state; let raf = 0; let acc = 0; let last = 0; const keys = new Set(); let touchDir = 0;
-  const best = () => +(localStorage.getItem('enw.orbit.best') || 0);
+  let bestScore = +storage.get('enw.orbit.best', 0) || 0;
+  const best = () => bestScore;
   const reset = () => { state = { a: 0, rocks: [], t: 0, score: 0, alive: true, paused: false, r: rng(Date.now() % 1e9) }; };
   const update = () => {
     const s = state; const speed = slow.checked ? 0.5 : 1;
@@ -22,7 +24,7 @@ export function mount(root) {
     for (const k of s.rocks) {
       const px = Math.cos(s.a) * 90; const py = Math.sin(s.a) * 90;
       const rx = Math.cos(k.a) * k.d; const ry = Math.sin(k.a) * k.d;
-      if (Math.hypot(px - rx, py - ry) < 12) { s.alive = false; localStorage.setItem('enw.orbit.best', Math.max(best(), s.score)); }
+      if (s.alive && Math.hypot(px - rx, py - ry) < 12) { s.alive = false; bestScore = Math.max(bestScore, s.score); storage.set('enw.orbit.best', bestScore); announce.textContent = `Fim de jogo: ${s.score} pontos. Recorde ${bestScore}.`; }
     }
     if (s.alive) s.score = Math.floor(s.t / 6);
   };
@@ -45,14 +47,16 @@ export function mount(root) {
     if (!state.alive) btn.textContent = 'Jogar de novo';
   };
   const start = () => { reset(); cancelAnimationFrame(raf); last = performance.now(); acc = 0; raf = requestAnimationFrame(frame); btn.textContent = 'Reiniciar'; canvas.focus(); };
-  const kd = (e) => { if (['ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault(); if (e.key === 'p' || e.key === ' ') { if (state) state.paused = !state.paused; return; } keys.add(e.key); };
+  const kd = (e) => { if (['ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault(); if (e.key === 'p' || e.key === ' ') { if (state) { state.paused = !state.paused; announce.textContent = state.paused ? 'Pausado.' : 'Continuando.'; } return; } keys.add(e.key); };
   const ku = (e) => keys.delete(e.key);
   canvas.addEventListener('keydown', kd); canvas.addEventListener('keyup', ku);
   canvas.addEventListener('blur', () => { keys.clear(); if (state) state.paused = true; });
   canvas.addEventListener('pointerdown', (e) => { const r = canvas.getBoundingClientRect(); touchDir = e.clientX < r.left + r.width / 2 ? -1 : 1; });
-  addEventListener('pointerup', () => (touchDir = 0));
+  const release = () => { touchDir = 0; };
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
   btn.onclick = start;
   reset(); draw();
-  root.append(canvas, h('div', { class: 'controls' }, btn, h('label', { class: 'check' }, slow, ' Velocidade reduzida')), hud);
-  return () => cancelAnimationFrame(raf);
+  root.append(canvas, h('div', { class: 'controls' }, btn, h('label', { class: 'check' }, slow, ' Velocidade reduzida')), hud, announce);
+  return () => { cancelAnimationFrame(raf); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); };
 }

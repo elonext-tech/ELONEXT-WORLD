@@ -10,7 +10,7 @@ export function mount(root) {
   };
   const out = h('output', { class: 'code' });
   const errs = h('ul', { class: 'checks' });
-  const og = document.querySelector('meta[property="og:image"]')?.content;
+  const og = new URL('og.png', document.baseURI).href;
   const card = h('div', { class: 'og' }, og ? h('img', { src: og, alt: '', width: 1200, height: 630, loading: 'lazy' }) : null,
     h('div', {}, h('small', { text: location.host || 'elonext' }), h('strong', { text: document.title }), h('p', { text: document.querySelector('meta[name="description"]')?.content ?? '' })));
   const copy = h('button', { type: 'button', class: 'chip', text: 'Copiar link' });

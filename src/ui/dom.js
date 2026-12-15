@@ -31,12 +31,20 @@ export function synthetic(text = 'Dados sintéticos, gerados para demonstração
 export function fitCanvas(canvas) {
   const r = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.max(1, Math.round(r.width * dpr));
-  canvas.height = Math.max(1, Math.round(r.height * dpr));
+  const cw = Math.max(1, Math.round(r.width * dpr));
+  const ch = Math.max(1, Math.round(r.height * dpr));
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { ctx, w: r.width, h: r.height };
 }
+
+/** localStorage that never throws (blocked storage or corrupted JSON). */
+export const storage = {
+  get(k, fallback = null) { try { const v = localStorage.getItem(k); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* blocked */ } },
+  remove(k) { try { localStorage.removeItem(k); } catch { /* blocked */ } },
+};
 
 export function css(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();

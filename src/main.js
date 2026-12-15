@@ -7,10 +7,12 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const root = document.documentElement;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const store = {
-  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
-};
+const safe = (area) => ({
+  get: (k) => { try { return window[area].getItem(k); } catch { return null; } },
+  set: (k, v) => { try { window[area].setItem(k, v); } catch { /* storage blocked */ } },
+});
+const store = safe('localStorage');
+const session = safe('sessionStorage');
 
 /* ---------- Rendering tier ---------- */
 function hasWebGL() {
@@ -33,8 +35,8 @@ root.dataset.mode = lite ? 'lite' : '3d';
 const modeBtn = $('#mode');
 const syncModeBtn = () => {
   modeBtn.setAttribute('aria-pressed', String(lite));
-  modeBtn.textContent = lite ? (webgl ? 'Ativar 3D' : 'Sem WebGL') : 'Modo leve';
   modeBtn.disabled = !webgl;
+  modeBtn.title = webgl ? 'Desliga o 3D e as animações; o conteúdo continua igual' : 'WebGL indisponível neste aparelho: modo leve fixo';
 };
 syncModeBtn();
 modeBtn.addEventListener('click', () => {
@@ -42,7 +44,7 @@ modeBtn.addEventListener('click', () => {
   store.set('enw.mode', lite ? 'leve' : '3d');
   root.dataset.mode = lite ? 'lite' : '3d';
   syncModeBtn();
-  if (lite) { world?.dispose(); world = null; } else bootWorld();
+  if (lite) { world?.dispose(); world = null; window.__world = null; root.classList.remove('world-ready'); } else bootWorld();
 });
 
 /* ---------- Header and menu ---------- */
@@ -68,18 +70,30 @@ if (!reducedMotion && 'IntersectionObserver' in window) {
 /* ---------- 3D world ---------- */
 let world = null;
 const canvas = $('#world');
+const dialog = $('#region');
 const labelsEl = $('#world-labels');
 const universe = $('#universo');
 let worldVisible = true;
+let booting = null;
 
-async function bootWorld() {
-  if (world || lite) return;
+function bootWorld() {
+  if (world || lite) return Promise.resolve(world);
+  booting ??= loadWorld().finally(() => { booting = null; });
+  return booting;
+}
+
+async function loadWorld() {
   try {
     const { createWorld } = await import('./world/world.js');
+    if (lite || world) return world;
     world = createWorld({
       canvas, labels: labelsEl, regions: REGIONS, tier, reducedMotion,
       onSelect: (id) => openRegion(id),
       onStats: (s) => { window.__worldStats = s; },
+      onLost: () => {
+        world?.dispose(); world = null; window.__world = null;
+        lite = true; root.dataset.mode = 'lite'; root.classList.remove('world-ready'); syncModeBtn();
+      },
     });
     window.__world = world;
     root.classList.add('world-ready');
@@ -101,7 +115,7 @@ new IntersectionObserver(([e]) => {
   const overlay = $('#region').open;
   if (worldVisible || overlay) world.start(); else world.stop();
 }, { threshold: [0, 0.98] }).observe(solid);
-document.addEventListener('visibilitychange', () => { if (!world) return; if (document.hidden) world.stop(); else if (worldVisible) world.start(); });
+document.addEventListener('visibilitychange', () => { if (!world) return; if (document.hidden) world.stop(); else if (worldVisible || dialog.open) world.start(); });
 
 function updateProgress() {
   if (!world) return;
@@ -109,8 +123,10 @@ function updateProgress() {
   const total = r.height - innerHeight;
   const p = Math.min(1, Math.max(0, -r.top / Math.max(total, 1)));
   world.setProgress(p);
+  const inUniverse = r.top < innerHeight * 0.35 && r.bottom > innerHeight * 0.5;
+  world.setLabelsVisible(inUniverse && !dialog.open);
   world.setHero(Math.min(1, Math.max(0, 1 - scrollY / innerHeight)));
-  root.classList.toggle('in-universe', r.top < innerHeight * 0.35 && r.bottom > innerHeight * 0.5);
+  root.classList.toggle('in-universe', inUniverse);
 }
 addEventListener('scroll', updateProgress, { passive: true });
 addEventListener('resize', updateProgress);
@@ -119,7 +135,6 @@ const explore = $('#explore');
 explore.addEventListener('click', () => {
   const on = explore.getAttribute('aria-pressed') !== 'true';
   explore.setAttribute('aria-pressed', String(on));
-  explore.textContent = on ? 'Voltar à rolagem' : 'Explorar livremente';
   world?.setInteractive(on || matchMedia('(pointer: fine)').matches);
   root.classList.toggle('exploring', on);
   if (on) universe.querySelector('.universe-sticky').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
@@ -128,17 +143,22 @@ explore.addEventListener('click', () => {
 /* ---------- Intro (short, optional, skippable) ---------- */
 function runIntro() {
   const intro = $('#intro');
-  const seen = sessionStorage.getItem('enw.intro');
+  const seen = session.get('enw.intro');
   if (lite || reducedMotion || seen || location.hash || params.has('semintro')) return;
-  sessionStorage.setItem('enw.intro', '1');
+  session.set('enw.intro', '1');
   intro.hidden = false;
   root.classList.add('intro-on');
+  const behind = [$('main'), $('.topbar'), $('.footer')];
+  behind.forEach((el) => { el.inert = true; });
   let tl = null;
   const end = () => {
     if (intro.hidden) return;
     tl?.progress(1);
     intro.classList.add('out');
     root.classList.remove('intro-on');
+    behind.forEach((el) => { el.inert = false; });
+    $('#inicio h1').setAttribute('tabindex', '-1');
+    $('#inicio h1').focus({ preventScroll: true });
     setTimeout(() => { intro.hidden = true; }, 600);
     removeEventListener('keydown', onKey);
   };
@@ -152,12 +172,12 @@ function runIntro() {
 
 /* ---------- Region dialog with hash routing ---------- */
 const demos = import.meta.glob('./demos/*.js');
-const dialog = $('#region');
 const body = $('#region-body');
 const ROLE = { planner: 'Planejador', executor: 'Executor', auditor: 'Auditor' };
 let cleanup = null;
 let current = null;
 let opener = null;
+let seq = 0;
 
 function regionData(id) {
   const r = REGIONS.find((x) => x.id === id);
@@ -168,6 +188,8 @@ function regionData(id) {
 async function openRegion(id, { fromHash = false } = {}) {
   const r = regionData(id);
   if (!r) return;
+  if (dialog.open && current === id) return;
+  const tok = ++seq;
   if (!fromHash && location.hash !== `#regiao/${id}`) { history.pushState(null, '', `#regiao/${id}`); }
   if (!dialog.open) { opener = document.activeElement; }
   cleanup?.(); cleanup = null;
@@ -198,17 +220,20 @@ async function openRegion(id, { fromHash = false } = {}) {
         h('a', { class: 'more', href: `departamentos/${id}/`, text: 'Página do departamento' }),
         r.regulated ? h('p', { class: 'note', text: 'Área regulada: decisões finais exigem um profissional responsável.' }) : null)),
   );
+  const switching = dialog.open;
   if (!dialog.open) dialog.showModal();
   root.classList.add('region-open');
+  world?.setLabelsVisible(false);
   world?.focus(id);
   world?.start();
-  $('#region-close').focus({ preventScroll: true });
+  if (switching) $('#region-title').focus({ preventScroll: true });
+  else $('#region-close').focus({ preventScroll: true });
   try {
     const mod = await demos[`./demos/${id}.js`]();
-    if (current !== id) return;
+    if (tok !== seq) return;
     demoBox.replaceChildren();
     const c = await mod.mount(demoBox, { webgl: webgl && !lite, lite });
-    if (current !== id) { c?.(); return; }
+    if (tok !== seq) { if (typeof c === 'function') c(); return; }
     cleanup = typeof c === 'function' ? c : null;
   } catch (err) {
     console.error(err);
@@ -218,12 +243,19 @@ async function openRegion(id, { fromHash = false } = {}) {
   }
 }
 
-function closeRegion({ fromHash = false } = {}) {
-  if (!dialog.open) return;
+function teardown() {
+  seq++;
   cleanup?.(); cleanup = null; current = null;
-  dialog.close();
   root.classList.remove('region-open');
   world?.unfocus();
+  if (world && !worldVisible) world.stop();
+  updateProgress();
+}
+dialog.addEventListener('close', teardown);
+
+function closeRegion({ fromHash = false } = {}) {
+  if (!dialog.open) return;
+  dialog.close();
   if (!fromHash && location.hash.startsWith('#regiao/')) history.pushState(null, '', location.pathname + location.search);
   opener?.focus?.({ preventScroll: true });
 }
@@ -241,8 +273,8 @@ const route = () => {
   if (m) openRegion(m[1], { fromHash: true });
   else closeRegion({ fromHash: true });
 };
-addEventListener('popstate', route);
 addEventListener('hashchange', route);
+addEventListener('popstate', () => { if (!location.hash.startsWith('#regiao/')) closeRegion({ fromHash: true }); });
 
 /* ---------- Small live facts ---------- */
 const gpu = $('#webgpu');
@@ -261,11 +293,11 @@ idle(async () => {
 
 /* ---------- Boot ---------- */
 if (!lite) {
-  if (!sessionStorage.getItem('enw.intro') && !reducedMotion && !location.hash && !params.has('semintro')) runIntro();
+  if (!session.get('enw.intro') && !reducedMotion && !location.hash && !params.has('semintro')) runIntro();
   else bootWorld();
 }
 if (location.hash.startsWith('#regiao/')) route();
 
-if ('serviceWorker' in navigator && import.meta.env.PROD && location.protocol === 'https:') {
+if ('serviceWorker' in navigator && import.meta.env.PROD && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }

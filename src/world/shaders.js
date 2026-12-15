@@ -23,7 +23,8 @@ export const skyShader = {
       float h = d.y * 0.5 + 0.5;
       vec3 col = mix(vec3(0.004, 0.008, 0.02), vec3(0.012, 0.03, 0.08), smoothstep(0.2, 0.9, h));
       float n = fbm(d * 2.2 + vec3(uTime * 0.004, 0.0, 0.0));
-      float band = exp(-pow(d.y * 3.2, 2.0));
+      float by = d.y * 3.2;
+      float band = exp(-by * by);
       col += vec3(0.07, 0.16, 0.42) * pow(n, 2.6) * (0.35 + band * 0.9);
       float s = hash(floor(d * 420.0));
       float tw = 0.6 + 0.4 * sin(uTime * 1.5 + s * 40.0);
@@ -50,7 +51,7 @@ export const dustShader = {
     void main(){
       float d = length(gl_PointCoord - 0.5);
       float a = smoothstep(0.5, 0.0, d) * vA;
-      gl_FragColor = vec4(vec3(0.62, 0.76, 1.0) * a, a);
+      gl_FragColor = vec4(vec3(0.62, 0.76, 1.0), a);
     }`,
 };
 
@@ -63,9 +64,10 @@ export const linkShader = {
     uniform float uTime; varying float vT; varying float vSeed;
     void main(){
       float pulse = fract(uTime * 0.18 + vSeed * 3.7);
-      float g = exp(-pow((vT - pulse) * 14.0, 2.0));
+      float x = (vT - pulse) * 14.0;
+      float g = exp(-x * x);
       float a = 0.05 + g * 0.75;
-      gl_FragColor = vec4(vec3(0.35, 0.58, 1.0) * a, a);
+      gl_FragColor = vec4(vec3(0.35, 0.58, 1.0), a);
     }`,
 };
 
@@ -79,7 +81,7 @@ export function haloShader(r, g, b) {
       void main(){
         float d = length(vUv - 0.5) * 2.0;
         float a = pow(max(1.0 - d, 0.0), 2.6) * uStrength;
-        gl_FragColor = vec4(uColor * a, a);
+        gl_FragColor = vec4(uColor, a);
       }`,
   };
 }

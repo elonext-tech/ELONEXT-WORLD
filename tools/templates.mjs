@@ -64,7 +64,7 @@ export function fill(html) {
 function departmentCards() {
   return regions().map((r) => `
       <li class="dept" style="--h:${r.hue}">
-        <button type="button" class="dept-open" data-open="${r.id}" aria-label="Abrir a região ${esc(r.name)}">
+        <button type="button" class="dept-open" data-open="${r.id}">
           <span class="dept-n">${pad(r.n)}</span>
           <span class="dept-name">${esc(r.name)}</span>
           <span class="dept-place">${esc(r.place)}</span>

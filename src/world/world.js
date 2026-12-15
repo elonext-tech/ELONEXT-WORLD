@@ -40,7 +40,9 @@ function geometryFor(shape) {
   }
 }
 
-export function createWorld({ canvas, labels, regions, tier = 'high', reducedMotion = false, onSelect, onStats }) {
+export function createWorld({ canvas, labels, regions, tier = 'high', reducedMotion = false, onSelect, onStats, onLost }) {
+  const ac = new AbortController();
+  const on = (el, type, fn, opts = {}) => el?.addEventListener(type, fn, { ...opts, signal: ac.signal });
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: tier === 'high', powerPreference: 'high-performance', alpha: false });
   let dprCap = tier === 'high' ? 2 : 1.25;
   renderer.setPixelRatio(Math.min(devicePixelRatio, dprCap));
@@ -51,7 +53,9 @@ export function createWorld({ canvas, labels, regions, tier = 'high', reducedMot
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x03050b, 0.018);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const room = new RoomEnvironment();
+  const envTex = pmrem.fromScene(room, 0.04).texture;
+  room.dispose();
   scene.environment = envTex;
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
@@ -162,13 +166,14 @@ export function createWorld({ canvas, labels, regions, tier = 'high', reducedMot
   let drag = null;
   let hovered = null;
   let interactive = matchMedia('(pointer: fine)').matches;
+  const meshes = nodes.map((n) => n.mesh);
   const pick = (e) => {
-    const r = canvas.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ndc.set((e.clientX / width) * 2 - 1, -(e.clientY / height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const hit = ray.intersectObjects(nodes.map((n) => n.mesh), false)[0];
+    const hit = ray.intersectObjects(meshes, false)[0];
     return hit ? nodes.find((n) => n.mesh === hit.object) : null;
   };
+  let pendingMove = null;
   const onDown = (e) => { if (!interactive) return; drag = { x: e.clientX, y: e.clientY, moved: 0 }; canvas.setPointerCapture?.(e.pointerId); };
   const onMove = (e) => {
     if (drag) {
@@ -178,8 +183,8 @@ export function createWorld({ canvas, labels, regions, tier = 'high', reducedMot
       drag.x = e.clientX; drag.y = e.clientY;
       view.autorotate = false;
     } else if (interactive) {
-      hovered = pick(e);
-      canvas.style.cursor = hovered ? 'pointer' : 'grab';
+      if (!pendingMove) requestAnimationFrame(() => { hovered = pick(pendingMove); canvas.style.cursor = hovered ? 'pointer' : 'grab'; pendingMove = null; });
+      pendingMove = e;
     }
   };
   const onUp = (e) => {
@@ -190,17 +195,19 @@ export function createWorld({ canvas, labels, regions, tier = 'high', reducedMot
       if (n) onSelect?.(n.region.id);
     }
   };
-  canvas.addEventListener('pointerdown', onDown);
-  canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerup', onUp);
+  on(canvas, 'pointerdown', onDown);
+  on(canvas, 'pointermove', onMove);
+  on(canvas, 'pointerup', onUp);
+  on(canvas, 'pointercancel', () => { drag = null; });
+  on(canvas, 'webglcontextlost', (e) => { e.preventDefault(); renderer.setAnimationLoop(null); running = false; onLost?.(); });
 
   // DOM labels: one button per region, projected every frame.
   const labelEls = nodes.map((n) => {
     const b = labels.querySelector(`[data-region="${n.region.id}"]`);
-    b?.addEventListener('focus', () => { hovered = n; });
-    b?.addEventListener('blur', () => { if (hovered === n) hovered = null; });
-    b?.addEventListener('pointerenter', () => { hovered = n; });
-    b?.addEventListener('pointerleave', () => { if (hovered === n) hovered = null; });
+    on(b, 'focus', () => { hovered = n; });
+    on(b, 'blur', () => { if (hovered === n) hovered = null; });
+    on(b, 'pointerenter', () => { hovered = n; });
+    on(b, 'pointerleave', () => { if (hovered === n) hovered = null; });
     return b;
   });
 
@@ -212,8 +219,16 @@ export function createWorld({ canvas, labels, regions, tier = 'high', reducedMot
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.fov = width < 700 ? 58 : 42;
+    applyHero();
     camera.updateProjectionMatrix();
   };
+  let heroF = 1;
+  const applyHero = () => {
+    const shift = width > 900 ? heroF * width * 0.2 : 0;
+    if (shift > 0.5) camera.setViewOffset(width, height, -shift, 0, width, height);
+    else camera.clearViewOffset();
+  };
+  let labelsOn = false;
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
   resize();
@@ -228,11 +243,12 @@ export function createWorld({ canvas, labels, regions, tier = 'high', reducedMot
   function frame() {
     const now = performance.now();
     const dt = now - lastT; lastT = now;
-    frames.push(dt); if (frames.length > 90) frames.shift();
-    if (frames.length === 90 && dprCap > 1) {
+    frames.push(dt);
+    if (frames.length >= 90) {
       const sorted = [...frames].sort((a, b) => a - b);
       const p90 = sorted[80];
-      if (p90 > 30) { dprCap = Math.max(1, dprCap - 0.5); renderer.setPixelRatio(Math.min(devicePixelRatio, dprCap)); dustMat.uniforms.uPixel.value = renderer.getPixelRatio(); frames.length = 0; }
+      if (p90 > 30 && dprCap > 1) { dprCap = Math.max(1, dprCap - 0.5); renderer.setPixelRatio(Math.min(devicePixelRatio, dprCap)); dustMat.uniforms.uPixel.value = renderer.getPixelRatio(); }
+      frames.length = 0;
       onStats?.({ fps: 1000 / (sorted.reduce((s, x) => s + x, 0) / sorted.length), p90, dpr: renderer.getPixelRatio(), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures });
     }
     const t = (now - t0) / 1000;
@@ -255,11 +271,12 @@ export function createWorld({ canvas, labels, regions, tier = 'high', reducedMot
       n.mesh.scale.setScalar(1 + n.hover * 0.18);
       n.mat.emissiveIntensity = 0.55 + n.hover * 0.9;
       n.halo.quaternion.copy(camera.quaternion);
-      n.halo.material.uniforms.uStrength.value = 0.9 + n.hover * 1.2;
+      n.halo.material.uniforms.uStrength.value = 0.5 + n.hover * 0.8;
       n.base.material.opacity = 0.35 + n.hover * 0.6;
     }
     renderer.render(scene, camera);
-    // Project labels after render so they match the frame.
+    // Project labels after render so they match the frame; skipped while hidden.
+    if (!labelsOn) return;
     for (let i = 0; i < nodes.length; i++) {
       const el = labelEls[i];
       if (!el) continue;
@@ -267,9 +284,11 @@ export function createWorld({ canvas, labels, regions, tier = 'high', reducedMot
       v.y += 1.05;
       v.project(camera);
       const visible = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
-      el.style.transform = `translate(${((v.x + 1) / 2) * width}px, ${((1 - v.y) / 2) * height}px) translate(-50%, -100%)`;
-      el.style.opacity = visible ? String(THREE.MathUtils.clamp(1.25 - v.z * 0.6, 0.35, 1)) : '0';
-      el.classList.toggle('is-active', nodes[i] === hovered || nodes[i].region.id === focused);
+      el.style.transform = `translate(${Math.round(((v.x + 1) / 2) * width)}px, ${Math.round(((1 - v.y) / 2) * height)}px) translate(-50%, -100%)`;
+      const op = visible ? (Math.round(THREE.MathUtils.clamp(1.25 - v.z * 0.6, 0.35, 1) * 20) / 20).toString() : '0';
+      if (el.style.opacity !== op) el.style.opacity = op;
+      const act = nodes[i] === hovered || nodes[i].region.id === focused;
+      if (el.classList.contains('is-active') !== act) el.classList.toggle('is-active', act);
     }
   }
 
@@ -281,11 +300,8 @@ export function createWorld({ canvas, labels, regions, tier = 'high', reducedMot
     get running() { return running; },
     renderOnce() { frame(); },
     /** Hero factor 1..0: on wide screens the universe sits to the right of the headline. */
-    setHero(f) {
-      const shift = width > 900 ? f * width * 0.2 : 0;
-      if (shift > 0.5) camera.setViewOffset(width, height, -shift, 0, width, height);
-      else camera.clearViewOffset();
-    },
+    setHero(f) { heroF = f; applyHero(); },
+    setLabelsVisible(v) { labelsOn = v; },
     setInteractive(on) { interactive = on; canvas.classList.toggle('is-exploring', on); },
     /** Scroll progress 0..1 through the universe section: a slow descent into the disc. */
     setProgress(p) {
@@ -296,6 +312,7 @@ export function createWorld({ canvas, labels, regions, tier = 'high', reducedMot
     },
     intro(done) {
       if (reducedMotion) { done?.(); return null; }
+      gsap.killTweensOf(view);
       view.dist = 120; view.phi = 0.25;
       return gsap.timeline({ onComplete: done })
         .to(view, { dist: 46, phi: 1.05 * 0.55 + 0.45, duration: 3.6, ease: 'power3.inOut' }, 0)
@@ -305,20 +322,24 @@ export function createWorld({ canvas, labels, regions, tier = 'high', reducedMot
       const n = nodes.find((x) => x.region.id === id);
       if (!n) return;
       focused = id;
-      const theta = Math.atan2(n.pos.z, n.pos.x) + rig.rotation.y;
-      gsap.to(view, { tx: n.pos.x, ty: n.pos.y, tz: n.pos.z, dist: 7.5, theta: theta + 0.35, phi: 1.15, duration: reducedMotion ? 0 : 1.4, ease: 'power3.inOut' });
+      const want = Math.atan2(n.pos.z, n.pos.x) + 0.35;
+      const d = want - view.theta;
+      const theta = view.theta + Math.atan2(Math.sin(d), Math.cos(d));
+      gsap.killTweensOf(view);
+      gsap.to(view, { tx: n.pos.x, ty: n.pos.y, tz: n.pos.z, dist: 7.5, theta, phi: 1.15, duration: reducedMotion ? 0 : 1.4, ease: 'power3.inOut' });
     },
     unfocus() {
       focused = null;
+      gsap.killTweensOf(view);
       gsap.to(view, { tx: 0, ty: 0, tz: 0, dist: 40, phi: 0.95, duration: reducedMotion ? 0 : 1.2, ease: 'power3.inOut' });
     },
     info() { return { ...renderer.info.render, ...renderer.info.memory, dpr: renderer.getPixelRatio(), tier }; },
     dispose() {
       this.stop();
       ro.disconnect();
-      canvas.removeEventListener('pointerdown', onDown);
-      canvas.removeEventListener('pointermove', onMove);
-      canvas.removeEventListener('pointerup', onUp);
+      ac.abort();
+      gsap.killTweensOf(view);
+      labelEls.forEach((el) => el && (el.style.opacity = '0'));
       for (const d of disposables) d.dispose?.();
       renderer.dispose();
     },

@@ -1,4 +1,4 @@
-import { h } from '../ui/dom.js';
+import { h, storage } from '../ui/dom.js';
 import { leitner } from '../lib/ops.js';
 
 const Q = [
@@ -12,7 +12,8 @@ const Q = [
 const KEY = 'enw.quiz.boxes';
 
 export function mount(root) {
-  const boxes = JSON.parse(localStorage.getItem(KEY) || '{}');
+  const stored = storage.get(KEY, {});
+  const boxes = stored && typeof stored === 'object' ? stored : {};
   let i = 0;
   const card = h('div', { class: 'quiz' });
   const stats = h('p', { class: 'muted' });
@@ -26,7 +27,7 @@ export function mount(root) {
     const fb = h('p', { 'aria-live': 'polite' });
     const btns = opts.map((o, k) => h('button', { type: 'button', class: 'option', text: o, onclick: () => {
       const ok = k === right;
-      const r = leitner(boxes[i] || 1, ok); boxes[i] = r.box; localStorage.setItem(KEY, JSON.stringify(boxes));
+      const r = leitner(boxes[i] || 1, ok); boxes[i] = r.box; storage.set(KEY, boxes);
       btns.forEach((b, j) => { b.disabled = true; if (j === right) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
       fb.replaceChildren(h('strong', { class: ok ? 'ok' : 'bad', text: ok ? 'Correto. ' : 'Ainda não. ' }), why, ` Próxima revisão: caixa ${r.box}, em ${r.days} dia(s).`);
       card.append(h('button', { type: 'button', class: 'btn', text: 'Próxima pergunta', onclick: next }));
@@ -36,7 +37,7 @@ export function mount(root) {
     card.replaceChildren(h('p', { class: 'q', text: q }), h('div', { class: 'options' }, btns), fb);
   };
   const updateStats = () => { const c = [1, 2, 3, 4, 5].map((b) => Q.filter((_, k) => (boxes[k] || 1) === b).length); stats.textContent = `Caixas 1 a 5: ${c.join(' · ')}`; };
-  root.append(card, stats, h('button', { type: 'button', class: 'chip', text: 'Zerar progresso', onclick: () => { for (const k in boxes) delete boxes[k]; localStorage.removeItem(KEY); updateStats(); } }),
+  root.append(card, stats, h('button', { type: 'button', class: 'chip', text: 'Zerar progresso', onclick: () => { for (const k in boxes) delete boxes[k]; storage.remove(KEY); updateStats(); } }),
     h('p', { class: 'note', text: 'O progresso fica só neste navegador (localStorage).' }));
   show(); updateStats();
 }

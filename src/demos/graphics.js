@@ -20,7 +20,9 @@ export async function mount(root, { webgl }) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const room = new RoomEnvironment();
+  const env = pmrem.fromScene(room, 0.04).texture;
+  room.dispose();
   scene.environment = env;
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 20);
   camera.position.set(0, 0, 4.2);
@@ -43,6 +45,6 @@ export async function mount(root, { webgl }) {
   });
   return () => {
     renderer.setAnimationLoop(null); ro.disconnect();
-    geo.dispose(); mat.dispose(); env.dispose(); pmrem.dispose(); renderer.dispose();
+    geo.dispose(); mat.dispose(); env.dispose(); pmrem.dispose(); renderer.dispose(); renderer.forceContextLoss();
   };
 }

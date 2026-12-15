@@ -6,11 +6,11 @@ export function mount(root) {
   const wave = h('select', { 'aria-label': 'Forma de onda' }, ['sine', 'triangle', 'square', 'sawtooth'].map((w) => h('option', { value: w, text: { sine: 'senoidal', triangle: 'triangular', square: 'quadrada', sawtooth: 'dente de serra' }[w] })));
   const btn = h('button', { type: 'button', class: 'btn', text: 'Tocar', 'aria-pressed': 'false' });
   const info = h('p', { class: 'muted', 'aria-live': 'polite', text: 'Volume baixo. Use fones se preferir.' });
-  let ac; let osc; let gain; let an; let raf = 0;
+  let ac; let osc; let gain; let an; let data; let raf = 0;
   const stop = () => { cancelAnimationFrame(raf); osc?.stop(); osc = null; btn.textContent = 'Tocar'; btn.setAttribute('aria-pressed', 'false'); };
   const draw = () => {
     const { ctx, w, h: H } = fitCanvas(canvas);
-    const data = new Uint8Array(an.frequencyBinCount);
+    data ??= new Uint8Array(an.frequencyBinCount);
     an.getByteFrequencyData(data);
     ctx.clearRect(0, 0, w, H);
     ctx.fillStyle = css('--accent');
