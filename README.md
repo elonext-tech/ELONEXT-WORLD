@@ -2,6 +2,14 @@
 
 # EloNext World
 
+<!-- elonext-badges:start -->
+[![EloNext Tech](https://img.shields.io/badge/ELONEXT-TECH-111827?style=for-the-badge&logo=github&logoColor=white)](https://github.com/elonext-tech)
+[![Linguagem](https://img.shields.io/github/languages/top/elonext-tech/ELONEXT-WORLD?style=for-the-badge&color=2563EB&label=Linguagem)](https://github.com/elonext-tech/ELONEXT-WORLD/search?type=code)
+[![Último commit](https://img.shields.io/github/last-commit/elonext-tech/ELONEXT-WORLD/main?style=for-the-badge&color=EA580C&label=%C3%9Altimo%20commit)](https://github.com/elonext-tech/ELONEXT-WORLD/commits/main/)
+[![Tamanho](https://img.shields.io/github/repo-size/elonext-tech/ELONEXT-WORLD?style=for-the-badge&color=111827&label=Tamanho)](https://github.com/elonext-tech/ELONEXT-WORLD)
+<!-- elonext-badges:end -->
+
+
 Site institucional da EloNext Tech: apresentação da empresa, soluções, as 20 áreas de atuação (os departamentos do [EloNext AI-LABS](https://github.com/elonext-tech/AI-LABS)), projetos e contato. As demonstrações técnicas ficam numa área separada, em `/demonstracoes/`.
 
 - **Site:** https://elonext-tech.github.io/ELONEXT-WORLD/ (depois que o GitHub Pages for ativado, veja [Publicação](#publicação))
