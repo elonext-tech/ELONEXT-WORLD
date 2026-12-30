@@ -6,6 +6,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ### Alterado
 - Selos informativos do README, com metadados públicos atualizados pelo GitHub e identidade visual EloNext.
+- Cabeçalho documental alinhado à marca existente, com navegação rápida e selos verificáveis.
+
 
 ## [3.0.0] - 2026-12-15
 
