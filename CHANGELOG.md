@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Não publicado]
+
+### Alterado
+- Selos informativos do README, com metadados públicos atualizados pelo GitHub e identidade visual EloNext.
+
 ## [3.0.0] - 2026-12-15
 
 ### Alterado
